@@ -77,6 +77,10 @@ name = "worker"
 run = "{py} {tools}/mac/test_worker.py"
 
 [[qa.checks]]
+name = "promises"
+run = "{py} {tools}/test_promises.py"
+
+[[qa.checks]]
 name = "ledger"
 run = "{py} {tools}/ledger/verify.py --dry"
 gating = false
@@ -313,3 +317,4 @@ expect = 'planted-blind\s+FAIL.*MISSED'
 
 [selftest.exempt]
 worker = "it is itself a test: it sends a passing and a failing release through a worker and checks both come back as sent"
+promises = "it is itself a test: the tools' promises a plant can't show (apply.py's track order and bounds, export.py's chapter splits)"

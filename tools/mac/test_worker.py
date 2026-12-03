@@ -10,7 +10,9 @@ base and cache folders, worker.json) exactly as install.sh would, and then, thro
      release made listed in the manifest.
   2. the same on a commit whose second step fails: it must come back FAILED, stopped at step 2.
   3. mac.py run: one command at one commit, through the queue (macqueue.py, macrun.py); its output must come back.
-Exit 0 when all three come back as sent; 1 otherwise. Nothing outside the temp folder is touched.
+  4. a queue line mac.py would never write (a name that isn't one file name, a jobs file outside the exchange folder):
+     the queue must refuse it and make no worktree.
+Exit 0 when all four come back as sent; 1 otherwise. Nothing outside the temp folder is touched.
 """
 import glob, json, os, shutil, subprocess, sys, tempfile
 
@@ -67,11 +69,14 @@ def main():
         open(os.path.join(repo, 'proj', 'kit.toml'), 'w').write(KIT % 1)
         sh(['git', 'commit', '-q', '-am', 'failing release'], repo)
         bad = sh(['git', 'rev-parse', 'HEAD'], repo)
-        # the worker, as install.sh sets it up
+        # the worker, as install.sh sets it up: the settings from kitconf.py mac, with this machine's folders in the temp one
         w = os.path.join(tmp, 'mac')
-        c = {'label': 'com.producerskit.worker.test', 'exchange': os.path.join(w, 'exchange'), 'repo': os.path.join(w, 'repo'),
-             'base': os.path.join(w, 'worker'), 'cache': os.path.join(w, 'cache'), 'cache_link': '.cache',
-             'venv': os.path.join(w, 'no-venv'), 'project': 'proj', 'tools': 'tools', 'origin': '', 'jobs': 2, 'poll': 1, 'idle': 1}
+        c = json.loads(sh([sys.executable, os.path.join(repo, 'tools', 'kitconf.py'), 'mac', '--project', os.path.join(repo, 'proj')], tmp))
+        if (c['project'], c['tools']) != ('proj', 'tools'):
+            raise SystemExit('test_worker: kitconf.py mac placed the project at %r and the tools at %r, not proj and tools' % (c['project'], c['tools']))
+        c.update({'label': 'com.producerskit.worker.test', 'exchange': os.path.join(w, 'exchange'), 'repo': os.path.join(w, 'repo'),
+                  'base': os.path.join(w, 'worker'), 'cache': os.path.join(w, 'cache'), 'venv': os.path.join(w, 'no-venv'),
+                  'jobs': 2, 'poll': 1, 'idle': 1})
         for d in ('exchange', 'base', 'cache'):
             os.makedirs(c[d])
         sh(['git', 'init', '-q', c['repo']], tmp)
@@ -106,6 +111,11 @@ def main():
             results.append('run hello: %s' % ('as sent' if 'ran at the commit' in txt and '--rc 0--' in txt else 'NOT as expected: ' + txt[-200:]))
         else:
             results.append('run hello: nothing came back')
+        # a queue line mac.py would never write: a name with a slash, and a jobs file outside the exchange folder
+        open(os.path.join(c['exchange'], 'queue-escape.tsv'), 'w').write('a/b\t%s\t../jobs.txt\n' % good)
+        out = sh(loop, tmp)
+        made = os.path.exists(os.path.join(c['base'], 'wt-a'))
+        results.append('unsafe queue line: %s' % ('refused, as sent' if 'REFUSED' in out and not made else 'NOT refused: ' + out[-200:]))
         for r in results:
             print('  ' + r)
         bad_n = sum('as sent' not in r for r in results)

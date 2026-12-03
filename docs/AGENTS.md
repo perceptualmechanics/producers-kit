@@ -9,7 +9,7 @@ the ledger remembers every finding, so a problem that returns is seen as a repea
    hand back, so an agent that reads only that can start. The detail sits below it.
 2. **Edits, not files.** Each agent writes `edits/<track>.json`: a list of `{"file", "old", "new", "finding"}`. It
    never edits the master.
-3. **Merge.** `python3 tools/apply.py <pass>/edits` applies the tracks in name order. Each `old` must occur exactly
+3. **Merge.** `python3 tools/apply.py <pass>/edits` applies the tracks in number order (T1, T2, … T10). Each `old` must occur exactly
    once at the moment it is applied. If any edit misses or is ambiguous, nothing is written: every conflict is
    listed in `CONFLICTS.md`, with the tracks whose earlier edits touched that text. Re-key, then apply again.
    `--dry` checks without writing.

@@ -21,6 +21,8 @@ The settings are worker.json beside this file (install.sh writes it from kit.tom
 import glob, json, os, subprocess, sys, tarfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from macrun import bad_ids  # noqa: E402  (install.sh copies both into the base folder)
 
 
 def conf(a):
@@ -39,7 +41,13 @@ def batches(ex):
             continue                                   # macrelease.py's
         for l in open(f):
             x = l.rstrip('\n').split('\t')
-            if l.strip() and not l.startswith('#') and len(x) == 3 and x[0] not in seen: seen.add(x[0]); out.append(x)
+            if not l.strip() or l.startswith('#') or len(x) != 3 or x[0] in seen: continue
+            name, ref, jobs = x
+            # NAME names files and a worktree, JOBS is read from the exchange folder and COMMIT is an argument to git:
+            # a line mac.py couldn't have written (macrun's one file-name rule) is refused, not run.
+            if bad_ids([name]) or bad_ids([jobs]) or ref.startswith('-'):
+                print(f'{os.path.basename(f)}: REFUSED {l.strip()!r}: not a safe name, jobs file or commit'); continue
+            seen.add(name); out.append(x)
     return out
 
 

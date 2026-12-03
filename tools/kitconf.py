@@ -40,8 +40,6 @@ MAC_DEFAULTS = {
     'cache': '~/ProducersKit/cache',             # kept across releases, linked into each worktree at cache_link
     'cache_link': '.cache',                      # where the cache appears inside the project folder of a worktree
     'venv': '~/ProducersKit/venv',               # the Python the worker runs (install.sh makes it)
-    'project': '.',                              # the project folder inside the repository
-    'tools': 'tools',                            # the kit's tools folder inside the repository
     'origin': '',                                # optional git remote to fetch from when a commit is not in a bundle
     'jobs': 3,                                   # at most this many jobs at once (mac-jobs.txt in the exchange overrides)
     'poll': 60,                                  # seconds between passes while work is queued
@@ -146,8 +144,13 @@ class Kit(object):
         return e
 
     def mac(self):
-        m = dict(MAC_DEFAULTS)
+        # project and tools: where this project and the kit's tools sit inside the repository (the folder that holds
+        # tools/), as this checkout lays them out. kit.toml [mac] may still name them.
+        repo = os.path.dirname(TOOLS)
+        m = dict(MAC_DEFAULTS, project=os.path.relpath(self.root, repo), tools=os.path.relpath(TOOLS, repo))
         m.update(self.get('mac', {}) or {})
+        if m['project'].startswith('..'):
+            sys.exit('kit: the project %s is outside the repository %s, which is all the worker gets' % (self.root, repo))
         for k in ('exchange', 'repo', 'base', 'cache', 'venv'):
             m[k] = os.path.expanduser(m[k])
         return m

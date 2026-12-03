@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""test_promises.py: the tools' promises that a planted error can't show (each is a thing done right, not a mistake
+caught), in a temp folder.
+
+    python3 tools/test_promises.py
+
+1. apply.py applies tracks in number order: T2's edit lands before T10's, which edits the text T2 wrote. (In name
+   order T10 comes first and finds nothing to change.)
+2. apply.py keeps edits inside the project: one aimed at ../outside.md is a conflict, and nothing is written.
+3. export.py splits chapters only at headings a reader sees: a heading inside a comment starts no chapter.
+Exit 0 when every promise holds; 1 otherwise.
+"""
+import json, os, shutil, subprocess, sys, tempfile
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+
+
+def tool(name, *args):
+    r = subprocess.run([sys.executable, os.path.join(TOOLS, name), *args], capture_output=True, text=True,
+                       env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1'))
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def apply(proj, edits): return tool('apply.py', edits, '--project', proj)
+
+
+def main():
+    tmp = tempfile.mkdtemp(prefix='kit-promises-')
+    try:
+        proj, edits = os.path.join(tmp, 'proj'), os.path.join(tmp, 'edits')
+        os.makedirs(proj); os.makedirs(edits)
+        open(os.path.join(proj, 'kit.toml'), 'w').write('[project]\nname = "Apply Test"\n')
+        book = os.path.join(proj, 'book.md')
+        open(book, 'w').write('one\n')
+        for track, old, new in (('T2', 'one', 'two'), ('T10', 'two', 'ten')):
+            json.dump([{'file': 'book.md', 'old': old, 'new': new}], open(os.path.join(edits, track + '.json'), 'w'))
+        rc, out = apply(proj, edits)
+        got = open(book).read()
+        results = [('number order: T2, then T10', rc == 0 and got == 'ten\n', out)]
+
+        outside = os.path.join(tmp, 'outside.md')
+        open(outside, 'w').write('keep\n')
+        shutil.rmtree(edits); os.makedirs(edits)
+        json.dump([{'file': '../outside.md', 'old': 'keep', 'new': 'changed'}], open(os.path.join(edits, 'T1.json'), 'w'))
+        rc, out = apply(proj, edits)
+        results.append(('an edit outside the project is refused', rc == 1 and open(outside).read() == 'keep\n', out))
+
+        open(os.path.join(proj, 'master.md'), 'w').write('# One\ntext\n<!--\n# Hidden\n-->\n# Two\nend\n')
+        rc, out = tool('export.py', '--project', proj, '--dest', os.path.join(tmp, 'export'))
+        made = sorted(os.listdir(os.path.join(tmp, 'export', 'chapters'))) if rc == 0 else []
+        results.append(('a heading in a comment starts no chapter', made == ['01-one.md', '02-two.md'], out + ' ' + repr(made)))
+
+        for name, ok, out in results:
+            print('  %s: %s' % (name, 'as promised' if ok else 'FAILED: ' + out[-300:]))
+        bad = sum(not ok for _, ok, _ in results)
+        print('test_promises: %d promises, %s' % (len(results), 'all kept' if not bad else '%d FAILED' % bad))
+        return 1 if bad else 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

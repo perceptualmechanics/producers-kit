@@ -27,8 +27,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kitconf  # noqa: E402
 import stamplib  # noqa: E402
+from lintlib import COMMENT, blank_comments  # noqa: E402  (one reading of a comment, the lints' and the exporter's)
 
-COMMENT = re.compile(r'<!--.*?-->', re.S)
 HEADING = re.compile(r'^(#{1,6})\s+(.*?)\s*#*\s*$')
 
 
@@ -46,12 +46,13 @@ def reader_edition(md):
 
 
 def chapters(md):
-    """[(title, raw text)] split at each level-1 heading outside a code fence; text before the first is '(front)'."""
+    """[(title, raw text)] split at each level-1 heading outside a code fence and a comment; text before the first is
+    '(front)'. The text keeps its comments (the @intro mark is one)."""
     out, title, buf, fence = [], '(front)', [], False
-    for line in md.split('\n'):
-        if line.startswith('```'):
+    for line, seen in zip(md.split('\n'), blank_comments(md).split('\n')):
+        if seen.startswith('```'):
             fence = not fence
-        m = None if fence else re.match(r'^# (\S.*)$', line)
+        m = None if fence else re.match(r'^# (\S.*)$', seen)
         if m:
             if ''.join(buf).strip():
                 out.append((title, '\n'.join(buf)))
@@ -65,7 +66,7 @@ def chapters(md):
 
 def outline(md):
     rows, fence = [], False
-    for i, line in enumerate(COMMENT.sub(lambda m: re.sub(r'[^\n]', ' ', m.group(0)), md).split('\n')):
+    for i, line in enumerate(blank_comments(md).split('\n')):
         if line.startswith('```'):
             fence = not fence
         h = None if fence else HEADING.match(line)

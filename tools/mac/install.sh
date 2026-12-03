@@ -58,8 +58,7 @@ fi
 
 # 4. scripts and settings
 for x in macloop.sh macqueue.py macrun.py macrelease.py; do do_ cp "$HERE/$x" "$BASE/$x"; done
-REL_TOOLS="$("$PYB" -c "import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))" "$TOOLS" "$KIT")"
-WJ="$(printf '%s' "$CONF" | "$PYB" -c "import json,sys; c=json.load(sys.stdin); c['tools']=c.get('tools') or sys.argv[1]; print(json.dumps(c, indent=1))" "$REL_TOOLS")"
+WJ="$CONF"   # kitconf.py mac: the settings resolved, the project and tools folders included
 echo "+ write $BASE/worker.json"
 [ $DRY = 1 ] && printf '%s\n' "$WJ" || printf '%s\n' "$WJ" > "$BASE/worker.json"
 

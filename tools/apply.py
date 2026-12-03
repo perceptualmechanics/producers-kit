@@ -17,10 +17,18 @@ can be re-keyed and the whole set applied again. Half a merge is worse than none
 import glob
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kitconf  # noqa: E402
+
+
+def track_order(path):
+    """T1, T2, ... T10 by number, then any other track by name."""
+    name = os.path.basename(path)[:-5]
+    m = re.fullmatch(r'T(\d+)', name)
+    return (0, int(m.group(1)), '') if m else (1, 0, name)
 
 
 def main(argv):
@@ -31,7 +39,7 @@ def main(argv):
     dry = '--dry' in argv
     files, applied, conflicts = {}, [], []
     touched = {}  # file -> [(track, new text)] for blame
-    tracks = sorted(glob.glob(os.path.join(edir, '*.json')))
+    tracks = sorted(glob.glob(os.path.join(edir, '*.json')), key=track_order)
     if not tracks:
         print('apply: no edit files (*.json) in %s' % edir)
         return 2
@@ -39,6 +47,8 @@ def main(argv):
         track = os.path.basename(path)[:-5]
         for i, e in enumerate(json.load(open(path, encoding='utf-8'))):
             f = kit.path(e['file'])
+            if os.path.commonpath([os.path.realpath(f), os.path.realpath(kit.root)]) != os.path.realpath(kit.root):
+                conflicts.append((track, i, e, 0, ['outside the project'])); continue
             if f not in files:
                 if not os.path.exists(f):
                     conflicts.append((track, i, e, 0, ['no such file'])); continue
