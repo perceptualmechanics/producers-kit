@@ -48,6 +48,8 @@ fi
 
 # 2. folders
 do_ mkdir -p "$EX" "$BASE" "$CACHE"
+# The worker runs whatever is queued in the exchange folder, so only you may write there.
+do_ chmod 700 "$EX" "$BASE"
 
 # 3. the worker's repository
 if [ ! -d "$REPO/.git" ]; then
@@ -71,3 +73,5 @@ printf '%s\n' "$BODY" > "$PLIST"
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST" 2>/dev/null || launchctl load "$PLIST"
 echo "install.sh: worker $LABEL running; exchange folder $EX; log $BASE/agent.log"
+echo "install.sh: SECURITY: anything that can write to $EX can run code on this Mac, at every login."
+echo "            Keep it private to you: never a shared or public folder. See docs/MAC-WORKER.md."

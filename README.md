@@ -51,7 +51,7 @@ These are built into the defaults, not just written here.
 | Release pipeline | The steps in `kit.toml`, run in order, stopping at the first failure; the whole check in one table | `tools/release.py`, `qa.py`, `pipeline.py`, `configcheck.py` | [docs/RELEASE.md](docs/RELEASE.md) |
 | Fingerprints and freshness | Every output stamped with its sources' hashes; FRESH, STALE, EDITED, ORPHAN, BEHIND | `tools/stamplib.py`, `freshness.py`, `mirror.py` | [docs/RELEASE.md](docs/RELEASE.md) |
 | Checks that check themselves | Each check is run on a clean copy and on a copy with one planted mistake; a check with no proof fails | `tools/selftest/selftest.py` | [docs/RELEASE.md](docs/RELEASE.md) |
-| Mac worker | Releases and command batches on your Mac, sent as git bundles, returned with a sha256 manifest | `tools/mac/` | [docs/MAC-WORKER.md](docs/MAC-WORKER.md) |
+| Mac worker | Releases and command batches on your Mac, sent as git bundles, returned with a sha256 manifest. It runs whatever lands in its exchange folder, so keep that folder private to you | `tools/mac/` | [docs/MAC-WORKER.md](docs/MAC-WORKER.md) |
 | Agent workflow | Briefs and hand-backs in two layers; edits as exact data, merged all or none | `template/agents/`, `tools/apply.py` | [docs/AGENTS.md](docs/AGENTS.md) |
 | Findings ledger | Every finding once; statuses from searches; a new review sorted into NEW and REPEAT | `tools/ledger/` | [docs/AGENTS.md](docs/AGENTS.md) |
 | Writing checks | Six report-only lints against your own lists; a term finder | `tools/*lint.py`, `gate.py`, `termfind.py` | [docs/WRITING-CHECKS.md](docs/WRITING-CHECKS.md) |
