@@ -1,0 +1,10 @@
+{
+ "about": "The planting table's numbers, as the book states them. synclint.py checks they agree, and that every pin names a heading.",
+ "sets": [
+  {"file": "data/crops.json", "records": "crops", "key": "name", "named": true, "pins": "pins",
+   "fields": [
+    {"field": "days", "label": "days to harvest", "pattern": "{name}[^.]{0,40}?\\b(\\d+) days"},
+    {"field": "spacing_cm", "label": "cm spacing", "pattern": "(?i){name}[^.]{0,60}?\\b(\\d+) cm"}
+   ]}
+ ]
+}

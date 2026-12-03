@@ -1,0 +1,4 @@
+{
+ "about": "Counts the text states in words. stalelint.py checks each stated count against n, and n against the headings where compute says how. (NUM) stands for a number word or digits.",
+ "counts": []
+}

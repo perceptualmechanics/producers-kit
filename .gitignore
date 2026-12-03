@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.kit/
+*.tmp
+*.part
+examples/sample-book/mirror/
+template/out/
+template/stamps.json

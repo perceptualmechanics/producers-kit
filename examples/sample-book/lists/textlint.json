@@ -1,0 +1,16 @@
+{
+ "about": "textlint.py's lists for this book.",
+ "directives": ["book", "intro"],
+ "tics": [
+  {"id": "turns-out", "label": "\"it turns out\" (a chatty narrator)", "re": "\\bit turns out\\b", "flags": "i", "limit": 0, "rate": 0},
+  {"id": "simply", "label": "\"simply\" (it rarely is)", "re": "\\bsimply\\b", "flags": "i", "limit": 1, "rate": 0}
+ ],
+ "banned": [
+  {"id": "workshop", "label": "a word about the making of the book", "flags": "i",
+   "words": ["\\bTODO\\b", "\\bTBD\\b", "\\bfirst draft\\b", "\\bplaceholder\\b", "\\blorem ipsum\\b"],
+   "exempt_headings": "Notes for Editors"}
+ ],
+ "repeats": [
+  {"id": "water-at-base", "label": "\"water at the base of the plants\", told again", "re": "\\b[Ww]ater at the base of the plants\\b", "limit": 3}
+ ]
+}

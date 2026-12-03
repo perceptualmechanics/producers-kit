@@ -1,0 +1,12 @@
+{
+ "about": "The book's vocabulary. termlint.py: each core term glossed once and before use in each file; retired names never used; every term in the Glossary.",
+ "glossary": "Glossary",
+ "terms": [
+  {"id": "raised-bed", "term": "raised bed", "use": ["\\b[Rr]aised beds?\\b"], "sig": ["\\b[Rr]aised bed is\\b"]},
+  {"id": "succession-sowing", "term": "succession sowing", "use": ["\\b[Ss]uccession sowing\\b"], "sig": ["\\b[Ss]uccession sowing(?::| is| means)\\s+small sowings"]},
+  {"id": "hardening-off", "term": "hardening off", "use": ["\\b[Hh]ardening off\\b"], "sig": ["\\b[Hh]ardening off is\\b"]}
+ ],
+ "retired": [
+  {"id": "grow-box", "re": "\\b[Gg]row ?box(?:es)?\\b", "use": "raised bed"}
+ ]
+}

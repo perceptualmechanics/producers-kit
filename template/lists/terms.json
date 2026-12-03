@@ -1,0 +1,6 @@
+{
+ "about": "The project's vocabulary. termlint.py reads it: each core term glossed once and before use, retired names never used. tools/termfind.py proposes candidates from the text.",
+ "glossary": "Glossary",
+ "terms": [],
+ "retired": []
+}

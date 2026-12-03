@@ -1,0 +1,7 @@
+{
+ "about": "Words and phrases this project has decided against. wordlint.py reads this file. Add an entry in the same pass as the fix that found it, with the reason.",
+ "hints": {"W1": "a word the project replaced: use the form the flag gives"},
+ "entries": [
+  {"id": "utilize", "code": "W1", "re": "\\b[Uu]tili[sz](?:e|es|ed|ing|ation)\\b", "form": "use", "why": "A sample entry: plain words read faster. Replace it with your own.", "data": true}
+ ]
+}

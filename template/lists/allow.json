@@ -1,0 +1,3 @@
+{
+ "about": "Deliberate exceptions, by check: {\"rule\": id, \"text\": exact text on the line, \"why\": the reason}. Keep it short; every line has a reason."
+}

@@ -1,0 +1,4 @@
+{
+ "about": "Data sets whose facts the text also states. synclint.py checks that the two agree and that each record's pins name real headings.",
+ "sets": []
+}

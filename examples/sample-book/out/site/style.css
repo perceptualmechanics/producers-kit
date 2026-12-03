@@ -1,0 +1,39 @@
+@font-face{font-family:"Kit Serif";font-weight:400;font-style:normal;font-display:block;src:url("fonts/eb-garamond-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Kit Serif";font-weight:400;font-style:italic;font-display:block;src:url("fonts/eb-garamond-latin-400-italic.woff2") format("woff2")}
+@font-face{font-family:"Kit Serif";font-weight:700;font-style:normal;font-display:block;src:url("fonts/eb-garamond-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Kit Serif";font-weight:700;font-style:italic;font-display:block;src:url("fonts/eb-garamond-latin-700-italic.woff2") format("woff2")}
+/* The kit's default theme: one serif face, warm paper, two columns in print, one column on screen.
+   A project's own theme: copy this file, point kit.toml [publish] theme at the copy, change the tokens. */
+:root {
+  --paper: #fbf8f1;
+  --ink: #23201b;
+  --muted: #5e574c;
+  --accent: #7a3b1d;
+  --rule: #d8cfbf;
+  --face: "Kit Serif", Georgia, serif;
+}
+html { background: var(--paper); }
+body { margin: 0 auto; max-width: 38em; padding: 2em 1em 4em; color: var(--ink); background: var(--paper);
+       font: 12pt/1.5 var(--face); }
+h1, h2, h3, h4 { font-weight: 700; line-height: 1.2; color: var(--accent); break-after: avoid; }
+h1 { font-size: 1.9em; border-bottom: 1px solid var(--rule); padding-bottom: .2em; }
+h2 { font-size: 1.35em; }
+h3 { font-size: 1.1em; }
+p, li { hyphens: manual; }
+a { color: var(--accent); }
+table { border-collapse: collapse; margin: 1em 0; width: 100%; font-size: .92em; }
+th, td { border-bottom: 1px solid var(--rule); padding: .3em .5em; text-align: left; vertical-align: top; }
+blockquote { margin: 1em 0; padding: .4em 1em; border-left: 3px solid var(--accent); color: var(--muted); }
+nav.toc ol { padding-left: 1.4em; }
+nav.toc li { margin: .2em 0; }
+.layer { color: var(--muted); font-style: italic; }
+
+@page { size: Letter; margin: 0.75in 0.7in; }
+@media print {
+  html, body { background: #fff; }   /* Chromium leaves the page margins white: print the paper white too */
+  body { max-width: none; padding: 0; font-size: 10.5pt; line-height: 1.4; }
+  .cols { column-count: 2; column-gap: 0.3in; text-align: justify; }
+  h1 { column-span: all; break-before: page; }
+  h1:first-of-type { break-before: avoid; }
+  table, blockquote { break-inside: avoid; }
+}

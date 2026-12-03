@@ -1,0 +1,120 @@
+# kit.toml: the one place a project's machinery is described. Every tool reads it; none keeps a list of its own.
+# Copy the template/ folder to start a project (README, "Start your own project"). The short version: change
+# [project], write in master.md, run `python3 tools/qa.py`. Everything below is the deep layer, ready when you are.
+# Commands use placeholders: {py} the Python running the tool, {tools} the kit's tools folder, {root} this folder,
+# {master} the master file, {out} the output folder. Each command runs from this folder.
+
+[project]
+name = "My Project"
+master = "master.md"          # the single source of truth: every output is built from it, nothing is edited downstream
+out = "out"
+stamps = "stamps.json"        # the fingerprints of every output (stamplib.py)
+
+[export]
+dest = "out/export"           # export.py writes book.md, intro.md, chapters/, outline.json here
+# sources = ["ch1.md", "ch2.md"]   # a manuscript kept one file a chapter: read in order as one master
+
+[writing]
+texts = ["master.md"]         # what the writing checks read
+data = []                     # JSON files whose strings readers also see
+lists = "lists"               # the per-project lists: wording, terms, facts, counts, textlint, sync, allow
+not_printed = ["Notes for Editors"]   # sections the prose checks skip (headings by name)
+# read_in_order = true        # a book read front to back: termlint reads all texts as one, in order
+
+[gate]
+lints = ["wordlint", "termlint", "factlint", "stalelint", "textlint", "synclint"]
+
+[ledger]
+dir = "ledger"
+
+# ---- release: the steps, in order. release.py runs them and stops at the first failure.
+[[release.steps]]
+name = "export"
+what = "build the text outputs from the master"
+run = ["{py} {tools}/export.py --clean", "{py} {tools}/freshness.py --only export"]
+
+[[release.steps]]
+name = "check"
+what = "the whole check, once, on everything the steps above made"
+run = ["{py} {tools}/qa.py --stamp"]
+
+[[release.steps]]
+name = "pipeline"
+what = "everything between the master and the outside world; nothing leaves the machine before this"
+run = ["{py} {tools}/pipeline.py"]
+
+# ---- qa: run at once; one table
+[[qa.checks]]
+name = "selftest"
+run = "{py} {tools}/selftest/selftest.py"
+
+[[qa.checks]]
+name = "gate"
+run = "{py} {tools}/gate.py"
+stamp = ["master.md", "lists/*.json"]
+
+[[qa.checks]]
+name = "pipeline"
+run = "{py} {tools}/pipeline.py"
+after = "gate"
+
+[[qa.checks]]
+name = "ledger"
+run = "{py} {tools}/ledger/verify.py --dry"
+gating = false
+
+# ---- pipeline: run in order
+[[pipeline.checks]]
+name = "freshness"
+run = "{py} {tools}/freshness.py"
+
+[[pipeline.checks]]
+name = "config"
+run = "{py} {tools}/configcheck.py"
+
+# ---- freshness: the output families, each with a kind (freshness.py explains them)
+[[freshness.families]]
+name = "export"
+kind = "rebuild"
+command = "{py} {tools}/export.py --dest {dest}"
+outputs = "out/export"
+
+[[freshness.families]]
+name = "checks"
+kind = "check"
+
+[[freshness.families]]
+name = "ledger"
+kind = "ledger"
+
+# ---- self-tests: every check proves it can fail. Two sample plants; add one with every new check.
+[[selftest.plants]]
+name = "wordlint-utilize"
+check = "wordlint"
+file = "master.md"
+old = "Use this paragraph"
+new = "Utilize this paragraph"
+expect = "W1"
+
+[[selftest.plants]]
+name = "pipeline-stale-export"
+check = "pipeline"
+before = ["{py} {tools}/export.py"]
+file = "master.md"
+append = "\nA sentence added after the build.\n"
+expect = "STALE"
+
+[selftest.exempt]
+gate = "its lints each carry their own plant"
+selftest = "the runner itself; the sample book proves that a missed plant fails it"
+ledger = "report-only: re-runs the ledger's own searches"
+termlint = "terms.json has no entries yet: add a plant with the first (the sample book has one of each)"
+factlint = "facts.json has no entries yet: add a plant with the first"
+stalelint = "no pointers or counts yet: add a plant with the first"
+textlint = "add a plant when you add your first tic or banned word"
+synclint = "no data sets yet: add a plant with the first"
+
+# ---- optional: the Mac worker (tools/mac). Neutral defaults; uncomment to change.
+# [mac]
+# label = "com.producerskit.worker"
+# exchange = "~/ProducersKit/exchange"

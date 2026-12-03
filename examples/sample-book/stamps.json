@@ -1,0 +1,241 @@
+{
+ "check:gate": {
+  "at": "2026-12-03T07:29:07-05:00",
+  "by": "gate",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031",
+   "data/crops.json": "8489150581ab5a3935abfd643f561700aa6d2a1019c254912a4dbb80832b41aa",
+   "lists/allow.json": "0f50369aa217785a4638b2fe79ce7d2684dca7b9735bba12df52fd41b38c7685",
+   "lists/counts.json": "82f4e61d3c4ff33c2fac6ffb526ee4b742cdf6e84d59eeede304cb4eedd6cc46",
+   "lists/facts.json": "20fcb17a1f1f758d465a5fbbce642820925249db948c9471dd334f6262e3aba6",
+   "lists/sync.json": "5e9abfba11b5b9e718dbee510760494e2913324b7a6582dabd168e717a5c8c6e",
+   "lists/terms.json": "4dd1ceede4c50e8f5db5951a0b43c7aa9fd088650bf76442432e42c73ad41057",
+   "lists/textlint.json": "f00b270d67780c2d9ba183a9db08e7d08e1d93035adadfab6cb284e7748312d1",
+   "lists/wording.json": "71d0d0c7b94b562b171be1601806487fc362af716dff53e6e50e71cf068afd99"
+  }
+ },
+ "out/The Small Plot.pdf": {
+  "at": "2026-12-03T07:29:06-05:00",
+  "by": "pdf.py",
+  "sha256": "f37cec21575d3f496f8302225e864a8ca700ba5a4a85da528e832be77314bcfe",
+  "sources": {
+   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
+   "out/export/book.md": "ee68c044e5c1f0aedf848296c72b4d868e4ee2d09777e37b85b80bd8262d64d6"
+  }
+ },
+ "out/export/book.md": {
+  "at": "2026-12-03T07:29:04-05:00",
+  "by": "export.py",
+  "sha256": "ee68c044e5c1f0aedf848296c72b4d868e4ee2d09777e37b85b80bd8262d64d6",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+  }
+ },
+ "out/export/chapters/01-at-a-glance.md": {
+  "at": "2026-12-03T07:29:04-05:00",
+  "by": "export.py",
+  "sha256": "a774803e0359d3abc525520a1904afa19fcecc807bceb51f023f0a0880158cb2",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+  }
+ },
+ "out/export/chapters/02-planning-the-plot.md": {
+  "at": "2026-12-03T07:29:04-05:00",
+  "by": "export.py",
+  "sha256": "73e0e4232e38d168c44a316a1e992a53e3f0eefcd52519c00a229a84e9d5fbad",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+  }
+ },
+ "out/export/chapters/03-soil-and-compost.md": {
+  "at": "2026-12-03T07:29:04-05:00",
+  "by": "export.py",
+  "sha256": "513e5677aaf73278a99c94d68c6af19090e433a28928e4081c8345bc8f3262bb",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+  }
+ },
+ "out/export/chapters/04-the-crops.md": {
+  "at": "2026-12-03T07:29:04-05:00",
+  "by": "export.py",
+  "sha256": "d87417d05273000845e5cf5e75a1efef235dea1e3d6e9f74b6ec158d075d3ac4",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+  }
+ },
+ "out/export/chapters/05-watering.md": {
+  "at": "2026-12-03T07:29:04-05:00",
+  "by": "export.py",
+  "sha256": "57b0dbb3cdcd6fb071cad595d5aaa83ee66d1a245bf1f39b1c4d377584c08aac",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+  }
+ },
+ "out/export/chapters/06-pests-and-problems.md": {
+  "at": "2026-12-03T07:29:04-05:00",
+  "by": "export.py",
+  "sha256": "f4314f8aabd57dbaf67e0ca0ac0906c4dd83e4b5658f364d19b3fd9f8b55c226",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+  }
+ },
+ "out/export/chapters/07-through-the-year.md": {
+  "at": "2026-12-03T07:29:04-05:00",
+  "by": "export.py",
+  "sha256": "ef7b6dfeecfb9cdc35037e32be6372a93fab77c90faab6f3093fac9ee4814e45",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+  }
+ },
+ "out/export/chapters/08-glossary.md": {
+  "at": "2026-12-03T07:29:04-05:00",
+  "by": "export.py",
+  "sha256": "2bfcd43cdd9eb125acda9d1689e732c82d76e7cb13dd0d13d81cd00312f8632d",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+  }
+ },
+ "out/export/chapters/09-notes-for-editors.md": {
+  "at": "2026-12-03T07:29:04-05:00",
+  "by": "export.py",
+  "sha256": "9d2cc1f4a8e2f205fde260bc0786ee7ec1047b4ddb93dd2d5984c7d2e4786df5",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+  }
+ },
+ "out/export/intro.md": {
+  "at": "2026-12-03T07:29:04-05:00",
+  "by": "export.py",
+  "sha256": "38ea0576f50a64cc223865b731f8f3d67909ab9d75d651cc936ee61f181cb029",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+  }
+ },
+ "out/export/outline.json": {
+  "at": "2026-12-03T07:29:04-05:00",
+  "by": "export.py",
+  "sha256": "ebf3297bfccd7069a2d6eba01f29184e7fecd2711527ec387cd3ebbf6c036b47",
+  "sources": {
+   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+  }
+ },
+ "out/site/01-at-a-glance.html": {
+  "at": "2026-12-03T07:29:06-05:00",
+  "by": "site.py",
+  "sha256": "514356208ccf6b9aaca3d2bec601c55128a46f37c94ef440ae155ea6de2e22ce",
+  "sources": {
+   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
+   "out/export/chapters/01-at-a-glance.md": "a774803e0359d3abc525520a1904afa19fcecc807bceb51f023f0a0880158cb2"
+  }
+ },
+ "out/site/02-planning-the-plot.html": {
+  "at": "2026-12-03T07:29:06-05:00",
+  "by": "site.py",
+  "sha256": "5857d865485a801b4701bd80fb8693552d07f3a26bf5f34c81f5009bca5c991f",
+  "sources": {
+   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
+   "out/export/chapters/02-planning-the-plot.md": "73e0e4232e38d168c44a316a1e992a53e3f0eefcd52519c00a229a84e9d5fbad"
+  }
+ },
+ "out/site/03-soil-and-compost.html": {
+  "at": "2026-12-03T07:29:06-05:00",
+  "by": "site.py",
+  "sha256": "c0552e5baa727c1595712094f819da0ef6bf23cc76a1bb75a2c080aadb64c425",
+  "sources": {
+   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
+   "out/export/chapters/03-soil-and-compost.md": "513e5677aaf73278a99c94d68c6af19090e433a28928e4081c8345bc8f3262bb"
+  }
+ },
+ "out/site/04-the-crops.html": {
+  "at": "2026-12-03T07:29:06-05:00",
+  "by": "site.py",
+  "sha256": "56b51311051d160efde641ac8a567400ee83e3e9c8f3937647849f88f8bdc0ef",
+  "sources": {
+   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
+   "out/export/chapters/04-the-crops.md": "d87417d05273000845e5cf5e75a1efef235dea1e3d6e9f74b6ec158d075d3ac4"
+  }
+ },
+ "out/site/05-watering.html": {
+  "at": "2026-12-03T07:29:06-05:00",
+  "by": "site.py",
+  "sha256": "9768a840a3181b5a6cf5b01b4a3cf998a919d0c0d841f93e3459b4ec4be5a137",
+  "sources": {
+   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
+   "out/export/chapters/05-watering.md": "57b0dbb3cdcd6fb071cad595d5aaa83ee66d1a245bf1f39b1c4d377584c08aac"
+  }
+ },
+ "out/site/06-pests-and-problems.html": {
+  "at": "2026-12-03T07:29:06-05:00",
+  "by": "site.py",
+  "sha256": "6e4c4432014378d4a3f28145ebcd80455459c819c10e801eb4712d5e002d9efc",
+  "sources": {
+   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
+   "out/export/chapters/06-pests-and-problems.md": "f4314f8aabd57dbaf67e0ca0ac0906c4dd83e4b5658f364d19b3fd9f8b55c226"
+  }
+ },
+ "out/site/07-through-the-year.html": {
+  "at": "2026-12-03T07:29:06-05:00",
+  "by": "site.py",
+  "sha256": "eebe7f0e32932802d698e0a682c6b4fce3bced873ec3912609da6c426cf57e29",
+  "sources": {
+   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
+   "out/export/chapters/07-through-the-year.md": "ef7b6dfeecfb9cdc35037e32be6372a93fab77c90faab6f3093fac9ee4814e45"
+  }
+ },
+ "out/site/08-glossary.html": {
+  "at": "2026-12-03T07:29:06-05:00",
+  "by": "site.py",
+  "sha256": "bbe16877237b79b81b59daa8e2e8bcf3de7f50704e5cf8ca7c2041679b2e8f15",
+  "sources": {
+   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
+   "out/export/chapters/08-glossary.md": "2bfcd43cdd9eb125acda9d1689e732c82d76e7cb13dd0d13d81cd00312f8632d"
+  }
+ },
+ "out/site/09-notes-for-editors.html": {
+  "at": "2026-12-03T07:29:06-05:00",
+  "by": "site.py",
+  "sha256": "77b3e19894fb0c40a75831a2f5b11d45e3c94b11a910cd5a66e2cf08ada82c88",
+  "sources": {
+   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
+   "out/export/chapters/09-notes-for-editors.md": "9d2cc1f4a8e2f205fde260bc0786ee7ec1047b4ddb93dd2d5984c7d2e4786df5"
+  }
+ },
+ "out/site/index.html": {
+  "at": "2026-12-03T07:29:06-05:00",
+  "by": "site.py",
+  "sha256": "72ec464678ec9c2cdc54dbce58cb2f66ace6e7277472fc66af3403131b1eb10b",
+  "sources": {
+   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
+   "out/export/chapters/01-at-a-glance.md": "a774803e0359d3abc525520a1904afa19fcecc807bceb51f023f0a0880158cb2",
+   "out/export/chapters/02-planning-the-plot.md": "73e0e4232e38d168c44a316a1e992a53e3f0eefcd52519c00a229a84e9d5fbad",
+   "out/export/chapters/03-soil-and-compost.md": "513e5677aaf73278a99c94d68c6af19090e433a28928e4081c8345bc8f3262bb",
+   "out/export/chapters/04-the-crops.md": "d87417d05273000845e5cf5e75a1efef235dea1e3d6e9f74b6ec158d075d3ac4",
+   "out/export/chapters/05-watering.md": "57b0dbb3cdcd6fb071cad595d5aaa83ee66d1a245bf1f39b1c4d377584c08aac",
+   "out/export/chapters/06-pests-and-problems.md": "f4314f8aabd57dbaf67e0ca0ac0906c4dd83e4b5658f364d19b3fd9f8b55c226",
+   "out/export/chapters/07-through-the-year.md": "ef7b6dfeecfb9cdc35037e32be6372a93fab77c90faab6f3093fac9ee4814e45",
+   "out/export/chapters/08-glossary.md": "2bfcd43cdd9eb125acda9d1689e732c82d76e7cb13dd0d13d81cd00312f8632d",
+   "out/export/chapters/09-notes-for-editors.md": "9d2cc1f4a8e2f205fde260bc0786ee7ec1047b4ddb93dd2d5984c7d2e4786df5",
+   "out/export/intro.md": "38ea0576f50a64cc223865b731f8f3d67909ab9d75d651cc936ee61f181cb029"
+  }
+ },
+ "out/site/style.css": {
+  "at": "2026-12-03T07:29:06-05:00",
+  "by": "site.py",
+  "sha256": "f82e3731438a99c61fadea85384e1d467148ce91d50373ccc98dd1ed6d055ce2",
+  "sources": {
+   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5"
+  }
+ },
+ "remote:out/The Small Plot.pdf": {
+  "at": "2026-12-03T07:29:10-05:00",
+  "by": "mirror.py",
+  "dest": "mirror",
+  "sha256": "f37cec21575d3f496f8302225e864a8ca700ba5a4a85da528e832be77314bcfe"
+ },
+ "remote:out/export/book.md": {
+  "at": "2026-12-03T07:29:10-05:00",
+  "by": "mirror.py",
+  "dest": "mirror",
+  "sha256": "ee68c044e5c1f0aedf848296c72b4d868e4ee2d09777e37b85b80bd8262d64d6"
+ }
+}

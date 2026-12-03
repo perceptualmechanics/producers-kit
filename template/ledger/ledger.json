@@ -1,0 +1,20 @@
+{
+ "about": "The findings ledger: every finding from every review, recorded once. verify.py sets statuses from the checks; check_repeats.py sorts a new review's findings into NEW and REPEAT.",
+ "sources": {
+  "master": "master.md"
+ },
+ "categories": [
+  "terms",
+  "repetition",
+  "voice",
+  "leftovers",
+  "rules",
+  "numbers",
+  "facts",
+  "perspective",
+  "structure",
+  "process"
+ ],
+ "reads": [],
+ "entries": []
+}

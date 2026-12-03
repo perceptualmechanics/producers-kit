@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""test_worker.py: the Mac worker, end to end, in a temp folder (it runs on Linux too; launchd is the only part it skips).
+
+    python3 tools/mac/test_worker.py [-v]
+
+It builds a throwaway repository holding these tools and a two-step project, sets up a worker (its own repo, exchange,
+base and cache folders, worker.json) exactly as install.sh would, and then, through the real scripts:
+  1. mac.py release on a commit whose steps pass: macloop.sh --once fetches the bundle and runs it; mac.py fetch
+     unpacks the result and checks every file against the manifest's sha256. It must come back clean, with the file the
+     release made listed in the manifest.
+  2. the same on a commit whose second step fails: it must come back FAILED, stopped at step 2.
+  3. mac.py run: one command at one commit, through the queue (macqueue.py, macrun.py); its output must come back.
+Exit 0 when all three come back as sent; 1 otherwise. Nothing outside the temp folder is touched.
+"""
+import glob, json, os, shutil, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOLS = os.path.dirname(HERE)
+ENV = dict(os.environ, GIT_AUTHOR_NAME='kit test', GIT_AUTHOR_EMAIL='test@example.invalid', GIT_COMMITTER_NAME='kit test',
+           GIT_COMMITTER_EMAIL='test@example.invalid', PYTHONDONTWRITEBYTECODE='1')
+ENV.pop('KIT_PROJECT', None)
+ENV.pop('KIT_STAMPS', None)
+V = '-v' in sys.argv
+
+
+def sh(cmd, cwd, check=True):
+    r = subprocess.run(cmd, cwd=cwd, env=ENV, capture_output=True, text=True)
+    if V:
+        print('$ ' + ' '.join(cmd) + '\n' + (r.stdout + r.stderr).strip())
+    if check and r.returncode:
+        raise SystemExit('test_worker: `%s` exited %d: %s' % (' '.join(cmd), r.returncode, (r.stdout + r.stderr).strip()[-400:]))
+    return (r.stdout + r.stderr).strip()
+
+
+KIT = '''[project]
+name = "Worker Test"
+master = "master.md"
+
+[[release.steps]]
+name = "make"
+run = ["{py} -c \\"open('made.txt', 'w').write('made on the worker')\\""]
+
+[[release.steps]]
+name = "finish"
+run = ["{py} -c \\"import sys; sys.exit(%d)\\""]
+'''
+
+
+def deliver(stage, ex):
+    for line in open(os.path.join(stage, 'commit.tsv')):
+        src, _ = line.rstrip('\n').split('\t')
+        shutil.copyfile(src, os.path.join(ex, os.path.basename(src)))
+
+
+def main():
+    tmp = tempfile.mkdtemp(prefix='kit-worker-')
+    try:
+        repo = os.path.join(tmp, 'project-repo')
+        os.makedirs(os.path.join(repo, 'proj'))
+        shutil.copytree(TOOLS, os.path.join(repo, 'tools'), ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+        open(os.path.join(repo, 'proj', 'master.md'), 'w').write('# Test\n')
+        open(os.path.join(repo, 'proj', 'kit.toml'), 'w').write(KIT % 0)
+        sh(['git', 'init', '-q', '-b', 'main'], repo)
+        sh(['git', 'add', '-A'], repo)
+        sh(['git', 'commit', '-q', '-m', 'passing release'], repo)
+        good = sh(['git', 'rev-parse', 'HEAD'], repo)
+        open(os.path.join(repo, 'proj', 'kit.toml'), 'w').write(KIT % 1)
+        sh(['git', 'commit', '-q', '-am', 'failing release'], repo)
+        bad = sh(['git', 'rev-parse', 'HEAD'], repo)
+        # the worker, as install.sh sets it up
+        w = os.path.join(tmp, 'mac')
+        c = {'label': 'com.producerskit.worker.test', 'exchange': os.path.join(w, 'exchange'), 'repo': os.path.join(w, 'repo'),
+             'base': os.path.join(w, 'worker'), 'cache': os.path.join(w, 'cache'), 'cache_link': '.cache',
+             'venv': os.path.join(w, 'no-venv'), 'project': 'proj', 'tools': 'tools', 'origin': '', 'jobs': 2, 'poll': 1, 'idle': 1}
+        for d in ('exchange', 'base', 'cache'):
+            os.makedirs(c[d])
+        sh(['git', 'init', '-q', c['repo']], tmp)
+        for x in ('macloop.sh', 'macqueue.py', 'macrun.py', 'macrelease.py'):
+            shutil.copyfile(os.path.join(HERE, x), os.path.join(c['base'], x))
+        json.dump(c, open(os.path.join(c['base'], 'worker.json'), 'w'), indent=1)
+        mac = [sys.executable, os.path.join(repo, 'tools', 'mac', 'mac.py')]
+        loop = ['bash', os.path.join(c['base'], 'macloop.sh'), '--once']
+        results = []
+        for name, sha, want in (('good', good, 'clean'), ('bad', bad, 'FAILED')):
+            stage = os.path.join(tmp, 'stage-' + name)
+            sh(mac + ['release', name, '--commit', sha, '--stage', stage], repo)
+            deliver(stage, c['exchange'])
+            sh(loop, tmp)
+            tgz = os.path.join(c['exchange'], 'macrun-release-%s.tgz' % name)
+            if not os.path.exists(tgz):
+                results.append('release %s: nothing came back' % name); continue
+            out = sh(mac + ['fetch', name, '--tgz', tgz, '--into', os.path.join(tmp, 'back')], repo)
+            m = json.load(open(os.path.join(tmp, 'back', 'release-' + name, 'MANIFEST.json')))
+            ok = m['result'] == want and (want == 'FAILED' and m['steps'][-1] == {'step': 2, 'exit': 1, 'seconds': m['steps'][-1]['seconds']}
+                                          or want == 'clean' and 'proj/made.txt' in m['files'])
+            results.append('release %s: %s, %s' % (name, m['result'], 'as sent' if ok else 'NOT as expected: ' + out))
+        stage = os.path.join(tmp, 'stage-run')
+        sh(mac + ['run', 'hello', '--ref', good, '--stage', stage, '--', 'python3', '-c', 'print("ran at the commit")'], repo)
+        deliver(stage, c['exchange'])
+        sh(loop, tmp)
+        tgz = os.path.join(c['exchange'], 'macrun-hello.tgz')
+        if os.path.exists(tgz):
+            sh(mac + ['fetch', 'hello', '--tgz', tgz, '--into', os.path.join(tmp, 'back')], repo)
+            outs = glob.glob(os.path.join(tmp, 'back', 'out-hello', '*.out'))
+            txt = open(outs[0]).read() if outs else ''
+            results.append('run hello: %s' % ('as sent' if 'ran at the commit' in txt and '--rc 0--' in txt else 'NOT as expected: ' + txt[-200:]))
+        else:
+            results.append('run hello: nothing came back')
+        for r in results:
+            print('  ' + r)
+        bad_n = sum('as sent' not in r for r in results)
+        print('test_worker: %d round trips, %s' % (len(results), 'all as sent' if not bad_n else '%d FAILED' % bad_n))
+        return 1 if bad_n else 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

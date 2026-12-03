@@ -1,0 +1,12 @@
+{
+ "about": "Words and phrases this book has decided against, each with what to write instead and why. wordlint.py reads it.",
+ "hints": {
+  "W1": "a word the book replaced: use the form the flag gives",
+  "P1": "a word that hides whose plant or place it is: say where it comes from"
+ },
+ "entries": [
+  {"id": "utilize", "code": "W1", "re": "\\b[Uu]tili[sz](?:e|es|ed|ing|ation)\\b", "form": "use", "why": "Plain words read faster (house style).", "data": true},
+  {"id": "veggies", "code": "W1", "re": "\\b[Vv]eggies?\\b", "form": "vegetables", "why": "House style: no slang in instructions.", "data": true},
+  {"id": "exotic", "code": "P1", "re": "\\b[Ee]xotic\\b", "form": "name the region the plant comes from", "why": "\"Exotic\" only says the plant is not from the writer's own country.", "not_in_headings": true}
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "about": "Counts the book states in words. stalelint.py checks each stated count against n, and n against the headings.",
+ "counts": [
+  {"id": "crops", "what": "crops (level-2 headings under The Crops)", "n": 6,
+   "compute": {"under": "The Crops", "level": 2},
+   "phrases": ["\\b(NUM) (?:easy )?(?:vegetables|crops)\\b"]}
+ ]
+}

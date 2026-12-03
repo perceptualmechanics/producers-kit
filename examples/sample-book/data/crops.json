@@ -1,0 +1,11 @@
+{
+ "about": "The plot's planting table: read by the planting chart on the site, and by synclint, which checks that the book states the same numbers.",
+ "crops": [
+  {"name": "Radish", "days": 28, "spacing_cm": 5, "pins": ["The Crops|Radish"], "note": "Sow a short row every two weeks."},
+  {"name": "Lettuce", "days": 45, "spacing_cm": 25, "pins": ["The Crops|Lettuce"], "note": "Pick the outer leaves and leave the heart."},
+  {"name": "Bush Beans", "days": 55, "spacing_cm": 10, "pins": ["The Crops|Bush Beans"], "note": "Pick young pods often to keep them coming."},
+  {"name": "Carrot", "days": 75, "spacing_cm": 5, "pins": ["The Crops|Carrot"], "note": "Mark the row with radishes."},
+  {"name": "Tomato", "days": 70, "spacing_cm": 60, "pins": ["The Crops|Tomato", "Through the Year|Spring"], "note": "Plant out after the last frost."},
+  {"name": "Zucchini", "days": 50, "spacing_cm": 90, "pins": ["The Crops|Zucchini"], "note": "Pick the fruits at the length of a hand."}
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "about": "textlint.py's lists. directives: the comment directives tools read (any other comment is a leftover note). tics: constructions limited per chapter (limit, and rate per 10,000 words). banned: word groups a reader should never meet. repeats: stock passages limited per file.",
+ "directives": ["book", "intro"],
+ "tics": [],
+ "banned": [
+  {"id": "workshop", "label": "a word about the making of the text", "flags": "i",
+   "words": ["\\bTODO\\b", "\\bTBD\\b", "\\bfirst draft\\b", "\\bto be written\\b"],
+   "exempt_headings": "Notes for Editors"}
+ ],
+ "repeats": []
+}

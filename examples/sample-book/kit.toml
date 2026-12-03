@@ -1,0 +1,315 @@
+# The Small Plot: the kit's sample project. Every part of the kit runs on it, and every check proves it can fail.
+# Start with the README's quick start; this file is the deep layer (template/kit.toml explains each section).
+
+[project]
+name = "The Small Plot"
+master = "book.md"
+out = "out"
+stamps = "stamps.json"
+
+[export]
+dest = "out/export"
+
+[writing]
+texts = ["book.md"]
+data = ["data/crops.json"]
+lists = "lists"
+not_printed = ["Notes for Editors"]
+
+[gate]
+lints = ["wordlint", "termlint", "factlint", "stalelint", "textlint", "synclint"]
+
+[ledger]
+dir = "ledger"
+
+[publish]
+pdf = "out/The Small Plot.pdf"
+site = "out/site"
+
+[mirror]
+dest = "mirror"                       # stands in for a shared drive or a web host's upload folder
+files = ["out/The Small Plot.pdf", "out/export/book.md"]
+
+# ---- release
+[[release.steps]]
+name = "export"
+what = "build the text outputs from the master"
+run = ["{py} {tools}/export.py --clean", "{py} {tools}/freshness.py --only export"]
+
+[[release.steps]]
+name = "publish"
+what = "the PDF and the site, from the exported text"
+run = ["{py} {tools}/publish/pdf.py", "{py} {tools}/publish/site.py", "{py} {tools}/freshness.py --only pdf,site"]
+
+[[release.steps]]
+name = "check"
+what = "the whole check, once, on everything the steps above made"
+run = ["{py} {tools}/qa.py --stamp"]
+
+[[release.steps]]
+name = "pipeline"
+what = "everything between the master and the outside world; nothing leaves the machine before this"
+run = ["{py} {tools}/pipeline.py"]
+
+[[release.steps]]
+name = "mirror"
+what = "send the PDF and the reader edition off this machine"
+run = ["{py} {tools}/mirror.py", "{py} {tools}/freshness.py --only mirror"]
+hand = "announce the new edition (the kit never posts anything for you)"
+
+# ---- qa
+[[qa.checks]]
+name = "selftest"
+run = "{py} {tools}/selftest/selftest.py"
+
+[[qa.checks]]
+name = "gate"
+run = "{py} {tools}/gate.py"
+stamp = ["book.md", "lists/*.json", "data/*.json"]
+
+[[qa.checks]]
+name = "pipeline"
+run = "{py} {tools}/pipeline.py"
+after = "gate"
+
+[[qa.checks]]
+name = "worker"
+run = "{py} {tools}/mac/test_worker.py"
+
+[[qa.checks]]
+name = "ledger"
+run = "{py} {tools}/ledger/verify.py --dry"
+gating = false
+
+# ---- pipeline
+[[pipeline.checks]]
+name = "freshness"
+run = "{py} {tools}/freshness.py"
+
+[[pipeline.checks]]
+name = "config"
+run = "{py} {tools}/configcheck.py"
+
+# ---- freshness
+[[freshness.families]]
+name = "export"
+kind = "rebuild"
+command = "{py} {tools}/export.py --dest {dest}"
+outputs = "out/export"
+
+[[freshness.families]]
+name = "pdf"
+kind = "stamps"
+match = "out/*.pdf"
+files = "out/*.pdf"
+
+[[freshness.families]]
+name = "site"
+kind = "stamps"
+match = "out/site/*"
+
+[[freshness.families]]
+name = "checks"
+kind = "check"
+
+[[freshness.families]]
+name = "ledger"
+kind = "ledger"
+
+[[freshness.families]]
+name = "mirror"
+kind = "remote"
+
+# ---- self-tests: one plant per check, at least
+[[selftest.plants]]
+name = "wordlint-utilize"
+check = "wordlint"
+file = "book.md"
+old = "Watch the light for a day"
+new = "Utilize a day to watch the light"
+expect = '\[W1\] utilize'
+
+[[selftest.plants]]
+name = "termlint-before-gloss"
+check = "termlint"
+file = "book.md"
+old = "*The Small Plot* is a short handbook"
+new = "Every raised bed needs sun. *The Small Plot* is a short handbook"
+expect = '\[T1\].*raised bed'
+
+[[selftest.plants]]
+name = "factlint-frost"
+check = "factlint"
+file = "book.md"
+old = "Frost kills tomato plants, so start"
+new = "Tomatoes survive a light frost, so start"
+expect = '\[K1\] tomato-frost'
+
+[[selftest.plants]]
+name = "stalelint-pointer"
+check = "stalelint"
+file = "book.md"
+old = "## Mulch"
+new = "## Mulching"
+expect = '\[X1\]|\[X2\]'
+
+[[selftest.plants]]
+name = "stalelint-count"
+check = "stalelint"
+file = "book.md"
+old = "These are the six crops"
+new = "These are the five crops"
+expect = '\[C1\] crops'
+
+[[selftest.plants]]
+name = "textlint-workshop"
+check = "textlint"
+file = "book.md"
+old = "Rest, read and plan."
+new = "Rest, read and plan. TODO: more here."
+expect = '\[workshop\]'
+
+[[selftest.plants]]
+name = "textlint-repeat"
+check = "textlint"
+file = "book.md"
+old = "Leafy crops such as lettuce need steady moisture throughout."
+new = "Leafy crops such as lettuce need steady moisture throughout. Water at the base of the plants."
+expect = '\[water-at-base\]'
+
+[[selftest.plants]]
+name = "synclint-days"
+check = "synclint"
+file = "data/crops.json"
+old = '"days": 28'
+new = '"days": 30'
+expect = '\[Y2\] Radish'
+
+[[selftest.plants]]
+name = "gate-table"
+check = "gate"
+file = "book.md"
+old = "Avoid low corners"
+new = "Avoid exotic low corners"
+expect = 'wordlint\s+FAIL'
+
+[[selftest.plants]]
+name = "freshness-stale"
+check = "freshness"
+run = "{py} {tools}/freshness.py --only export"
+before = ["{py} {tools}/export.py"]
+file = "book.md"
+old = "Rest, read and plan."
+new = "Rest, read, and plan."
+expect = 'export\s+STALE'
+
+[[selftest.plants]]
+name = "freshness-edited"
+check = "freshness"
+run = "{py} {tools}/freshness.py --only export"
+before = ["{py} {tools}/export.py"]
+file = "out/export/intro.md"
+old = "Three things get you going"
+new = "Three things get you started"
+expect = 'export\s+EDITED'
+
+[[selftest.plants]]
+name = "freshness-orphan"
+check = "freshness"
+run = "{py} {tools}/freshness.py --only export"
+before = ["{py} {tools}/export.py"]
+file = "out/export/chapters/99-retired-chapter.md"
+write = "A chapter that was renamed in the master.\n"
+expect = 'ORPHAN'
+
+[[selftest.plants]]
+name = "freshness-site-edited"
+check = "freshness"
+run = "{py} {tools}/freshness.py --only site"
+before = ["{py} {tools}/export.py", "{py} {tools}/publish/site.py"]
+file = "out/site/index.html"
+old = "</body>"
+new = "<p>Edited by hand.</p></body>"
+expect = 'site\s+EDITED'
+
+[[selftest.plants]]
+name = "freshness-check-stale"
+check = "freshness"
+run = "{py} {tools}/freshness.py --only checks"
+before = ["{py} {tools}/qa.py --stamp --skip selftest,pipeline,worker,ledger"]
+file = "lists/wording.json"
+old = 'House style: no slang'
+new = 'House style, no slang'
+expect = 'check:gate'
+
+[[selftest.plants]]
+name = "freshness-behind"
+check = "freshness"
+run = "{py} {tools}/freshness.py --only mirror"
+before = ["{py} {tools}/export.py", "{py} {tools}/mirror.py"]
+file = "out/export/book.md"
+append = "\nA line added after the mirror.\n"
+expect = 'BEHIND'
+report_only = true
+
+[[selftest.plants]]
+name = "pipeline-missing-script"
+check = "pipeline"
+run = "{py} {tools}/pipeline.py --skip freshness"
+file = "kit.toml"
+old = "run = [\"{py} {tools}/mirr\u006Fr.py\""
+new = "run = [\"{py} {tools}/mirrror.py\""
+expect = 'config\s+FAIL'
+
+[[selftest.plants]]
+name = "config-missing-script"
+check = "config"
+file = "kit.toml"
+old = "run = [\"{py} {tools}/mirr\u006Fr.py\""
+new = "run = [\"{py} {tools}/mirrror.py\""
+expect = '\[K1\]'
+
+[[selftest.plants]]
+name = "release-stops"
+check = "release"
+run = "{py} {tools}/release.py --to 1"
+file = "kit.toml"
+old = "freshness.py --only e\u0078port\"]"
+new = "freshness.py --only exprt\"]"
+expect = 'step 1 \(export\) stopped'
+
+[[selftest.plants]]
+name = "ledger-repeat"
+check = "ledger"
+file = "book.md"
+old = "Frost kills tomato plants, so start"
+new = "Tomatoes survive a light frost, so start"
+expect = 'tomato-frost\s+guarded -> open'
+report_only = true
+
+[[selftest.plants]]
+name = "apply-conflict"
+check = "apply"
+run = "{py} {tools}/apply.py agents/pass-example/edits --dry"
+file = "agents/pass-example/edits/T2.json"
+write = '[{"file": "book.md", "old": "Water at the base of the plants", "new": "Water the soil"}]'
+expect = 'conflicts? 1|1 conflicts'
+
+[[selftest.plants]]
+name = "selftest-missed-plant"
+check = "selftest"
+run = "{py} {tools}/selftest/selftest.py --only planted-blind"
+file = "kit.toml"
+append = '''
+[[selftest.plants]]
+name = "planted-blind"
+check = "wordlint"
+file = "book.md"
+old = "Rest, read and plan."
+new = "Rest, read and plan!"
+expect = 'W1'
+'''
+expect = 'planted-blind\s+FAIL.*MISSED'
+
+[selftest.exempt]
+worker = "it is itself a test: it sends a passing and a failing release through a worker and checks both come back as sent"

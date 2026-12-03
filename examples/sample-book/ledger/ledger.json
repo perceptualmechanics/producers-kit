@@ -1,0 +1,129 @@
+{
+ "about": "The Small Plot's findings ledger: every finding from every review, recorded once. verify.py sets statuses from the checks; check_repeats.py sorts a new review's findings into NEW and REPEAT.",
+ "sources": {
+  "master": "book.md",
+  "table": "data/crops.json"
+ },
+ "categories": [
+  "terms",
+  "repetition",
+  "voice",
+  "leftovers",
+  "rules",
+  "numbers",
+  "facts",
+  "perspective",
+  "structure",
+  "process"
+ ],
+ "reads": [
+  "review-1"
+ ],
+ "entries": [
+  {
+   "id": "tomato-frost",
+   "category": "facts",
+   "summary": "The Tomato section said tomatoes survive a light frost; frost kills them.",
+   "seen": [
+    "review-1"
+   ],
+   "match": [
+    "tomato.{0,40}frost",
+    "frost.{0,40}tomato"
+   ],
+   "checks": [
+    {
+     "file": "master",
+     "expect": "absent",
+     "re": "[Tt]omato(?:es)? (?:survive|tolerate)",
+     "hits": 0,
+     "ok": true
+    }
+   ],
+   "status": "guarded",
+   "status_set_by": "check",
+   "fixed_by": "pass-1",
+   "guard": "factlint K1 (tomato-frost)",
+   "cause": null,
+   "note": null,
+   "times_seen": 1,
+   "verified": "search"
+  },
+  {
+   "id": "watering-line-repeated",
+   "category": "repetition",
+   "summary": "\"Water at the base of the plants\" is told in every crop section.",
+   "seen": [
+    "review-1"
+   ],
+   "match": [
+    "water(?:ing)? at the base",
+    "same (?:watering )?(?:line|advice).{0,40}(?:repeat|again|every)"
+   ],
+   "checks": [
+    {
+     "file": "master",
+     "expect": "max:3",
+     "re": "[Ww]ater at the base of the plants",
+     "hits": 3,
+     "ok": true
+    }
+   ],
+   "status": "guarded",
+   "status_set_by": "check",
+   "fixed_by": "pass-1",
+   "guard": "textlint water-at-base (limit 3)",
+   "cause": "Each crop section was written alone, from the same notes.",
+   "note": null,
+   "times_seen": 1,
+   "verified": "search"
+  },
+  {
+   "id": "no-glossary",
+   "category": "terms",
+   "summary": "The book uses raised bed, succession sowing and hardening off with no glossary.",
+   "seen": [
+    "review-1"
+   ],
+   "match": [
+    "glossary"
+   ],
+   "checks": [
+    {
+     "file": "master",
+     "expect": "present",
+     "re": "^# Glossary",
+     "hits": 1,
+     "ok": true
+    }
+   ],
+   "status": "fixed",
+   "status_set_by": "check",
+   "fixed_by": "pass-1",
+   "guard": null,
+   "cause": null,
+   "note": null,
+   "times_seen": 1,
+   "verified": "search"
+  },
+  {
+   "id": "sun-hours-per-crop",
+   "category": "structure",
+   "summary": "Readers want the sun hours for each crop, not one figure for all six.",
+   "seen": [
+    "review-1"
+   ],
+   "match": [
+    "sun.{0,30}(?:each|every|per) crop",
+    "hours of (?:direct )?sun"
+   ],
+   "status": "wontfix",
+   "status_set_by": "hand",
+   "fixed_by": null,
+   "guard": null,
+   "cause": null,
+   "note": "Kept: one figure is enough for a first plot. Tell the next reviewers in their brief.",
+   "times_seen": 1
+  }
+ ]
+}

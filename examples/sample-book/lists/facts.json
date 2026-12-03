@@ -1,0 +1,10 @@
+{
+ "about": "Known-wrong facts. Each was corrected once already; factlint.py fails if one comes back. Add an entry in the same pass as any fact correction.",
+ "facts": [
+  {"id": "tomato-frost", "wrong": "\\b[Tt]omato(?:es| plants)? (?:survive|tolerate|shrug off|can take) (?:a )?(?:light )?frosts?\\b", "right": "Frost kills tomato plants; plant them out after the last frost.", "source": "Review 1 (sample); any extension service's tomato guide."},
+  {"id": "carrot-manure", "wrong": "\\b[Cc]arrots? (?:like|love|need|want) (?:fresh |heavy |rich )+manure\\b", "right": "Carrots fork in freshly manured soil; grow them where manure went in a year before.", "source": "Review 1 (sample)."}
+ ],
+ "must_stay": [
+  {"id": "tomato-frost-kept", "keep": "Frost kills tomato plants", "right": "The corrected sentence in The Crops, Tomato."}
+ ]
+}

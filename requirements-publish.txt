@@ -1,0 +1,7 @@
+# The optional publishing kit (tools/publish): Markdown to a themed PDF and a static site.
+# After installing: python3 -m playwright install chromium
+-r requirements.txt
+markdown>=3.4
+pyphen>=0.14
+pypdf>=3.0
+playwright>=1.40

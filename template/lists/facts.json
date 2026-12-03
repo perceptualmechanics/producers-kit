@@ -1,0 +1,5 @@
+{
+ "about": "Known-wrong facts: each was corrected once already. factlint.py fails if one comes back. Add an entry in the same pass as any fact correction: the wrong claim as a pattern, the right fact, and the source.",
+ "facts": [],
+ "must_stay": []
+}

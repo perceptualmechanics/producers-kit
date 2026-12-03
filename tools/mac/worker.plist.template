@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The Producer's Kit Mac worker (macloop.sh). install.sh fills in the @...@ fields from kit.toml [mac] and writes
+     this to ~/Library/LaunchAgents/@LABEL@.plist. -->
+<plist version="1.0"><dict>
+<key>Label</key><string>@LABEL@</string>
+<key>ProgramArguments</key><array><string>/bin/bash</string><string>@BASE@/macloop.sh</string></array>
+<key>EnvironmentVariables</key><dict><key>PATH</key><string>@VENV@/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
+<key>RunAtLoad</key><true/>
+<key>KeepAlive</key><true/>
+<key>StandardOutPath</key><string>@BASE@/agent.log</string>
+<key>StandardErrorPath</key><string>@BASE@/agent.log</string>
+</dict></plist>
