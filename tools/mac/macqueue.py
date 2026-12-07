@@ -24,6 +24,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from macrun import bad_ids  # noqa: E402  (install.sh copies both into the base folder)
 
+# homemade, in seconds. macrun.py starts no job once its budget is spent but waits for those running, so each batch is
+# handed its share of the pass less RESERVE, kept for those last jobs and the packing; a batch is started only when at
+# least SLICE would be left for its jobs.
+RESERVE = 20
+SLICE = 5
+
 
 def conf(a):
     p = a[a.index('--conf') + 1] if '--conf' in a else os.path.join(HERE, 'worker.json')
@@ -96,7 +102,7 @@ def main(a):
     for name, ref, jobs in lines:
         if done(name): continue
         left = budget - (time.time() - t0)
-        if left < 25: break
+        if left < RESERVE + SLICE: break
         wt = os.path.join(base, 'wt-' + name)
         if not os.path.isdir(wt):
             r = sh(['git', 'worktree', 'add', '-f', '--detach', wt, ref], cwd=c['repo'])
@@ -104,7 +110,7 @@ def main(a):
         out = os.path.join(base, 'out-' + name)
         progress(c, lines, state)
         r = sh(['nice', '-n', '10', sys.executable, os.path.join(HERE, 'macrun.py'), os.path.join(ex, jobs), out, '-j', j,
-                '--budget', str(int(left - 20)), '--cwd', os.path.join(wt, c.get('project', '.'))])
+                '--budget', str(int(left - RESERVE)), '--cwd', os.path.join(wt, c.get('project', '.'))])
         print(f'{name}: {r.stdout.strip() or "no output; " + r.stderr.strip()[-300:]}')
         if 'left' not in r.stdout: print(f'{name}: STUCK, skipped this pass'); state[name] = 'stuck'; continue   # a crash or a refusal: don't spin on it
         if r.stdout.strip().endswith(' 0 left'):

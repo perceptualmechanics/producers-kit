@@ -33,6 +33,8 @@ sys.path.insert(0, os.path.dirname(HERE))
 import kitconf  # noqa: E402
 
 STATUSES = ['open', 'fixed', 'guarded', 'wontfix']
+# what --dry prints when ledger.md is not what ledger.json writes (freshness.py reads it)
+MD_STALE = 'ledger.md does not match ledger.json: run verify.py'
 CATEGORIES = ['terms', 'repetition', 'voice', 'leftovers', 'rules', 'numbers', 'facts', 'perspective', 'structure', 'process']
 
 
@@ -97,7 +99,7 @@ def cell(s):
     return (s or '').replace('|', '\\|').replace('\n', ' ')
 
 
-def write_md(kit, data, path, cats):
+def md_text(kit, data, cats):
     es = data['entries']
     L = []
     w = L.append
@@ -157,8 +159,12 @@ def write_md(kit, data, path, cats):
         for c in e['checks']:
             w('  - `%s` in %s: %s, %d line(s), %s' % (c['re'].replace('`', "'"), c['file'], c['expect'], c.get('hits', -1), 'pass' if c.get('ok') else 'FAIL'))
     w('')
+    return '\n'.join(L)
+
+
+def write_md(kit, data, path, cats):
     with open(path, 'w', encoding='utf-8') as f:
-        f.write('\n'.join(L))
+        f.write(md_text(kit, data, cats))
 
 
 def main(argv):
@@ -181,6 +187,17 @@ def main(argv):
         if e.get('status') and e['status'] not in STATUSES:
             print('%s: unknown status %s' % (e['id'], e['status']))
             return 2
+    if dry:
+        # ledger.md is written from ledger.json alone, so it is current exactly when it reads as ledger.json would write
+        # it now (before verify() moves any status): a content check, which a checkout's file times can't fool
+        md = os.path.join(led, 'ledger.md')
+        try:
+            with open(md, encoding='utf-8') as f:
+                current = f.read() == md_text(kit, data, cats)
+        except OSError:
+            current = False
+        if not current:
+            print(MD_STALE)
     changes, warnings = verify(kit, data)
     for i, old, new in changes:
         print('status  %-36s %s -> %s' % (i, old, new))

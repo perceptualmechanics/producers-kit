@@ -19,8 +19,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kitconf  # noqa: E402
-
-NEEDS = {'rebuild': ('command', 'outputs'), 'stamps': (), 'remote': (), 'check': (), 'ledger': ()}
+from freshness import KINDS, NEEDS  # noqa: E402
 
 
 def commands(kit):
@@ -62,10 +61,10 @@ def main(argv):
             flags.append(('K3', '%s: not valid JSON: %s' % (os.path.relpath(p, kit.root), ex)))
     for f in kit.get('freshness.families', []):
         k = f.get('kind')
-        if k not in NEEDS:
-            flags.append(('K4', 'freshness family %s: unknown kind %r (kinds: %s)' % (f.get('name', '?'), k, ', '.join(NEEDS))))
+        if k not in KINDS:
+            flags.append(('K4', 'freshness family %s: unknown kind %r (kinds: %s)' % (f.get('name', '?'), k, ', '.join(KINDS))))
         else:
-            for need in NEEDS[k]:
+            for need in NEEDS.get(k, ()):
                 if not f.get(need):
                     flags.append(('K4', 'freshness family %s: kind %s needs `%s`' % (f.get('name', '?'), k, need)))
     for sec in ('release.steps', 'qa.checks', 'pipeline.checks'):

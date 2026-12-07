@@ -47,6 +47,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import kitconf  # noqa: E402
 import stamplib  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, 'ledger'))
+from verify import MD_STALE  # noqa: E402
 
 BAD = {'STALE', 'EDITED', 'MISSING', 'ORPHAN', 'ERROR'}
 
@@ -160,7 +162,7 @@ def kind_check(ctx, fam):
         if not k.startswith('check:'):
             continue
         state, detail = stamplib.check_sources(st, ctx.root)
-        rows.append((name, k, state, ('last clean %s; changed since: %s (run qa.py --stamp)' % (st.get('at', '?'), detail))
+        rows.append((name, k, state, ('was clean %s; changed since: %s (run qa.py --stamp)' % (st.get('at', '?'), detail))
                      if state == 'STALE' else 'clean on these sources (%s)' % st.get('at', '?')))
     if not rows:
         rows.append((name, 'check:*', 'UNSTAMPED', 'no record of a clean check: qa.py --stamp records one'))
@@ -170,22 +172,25 @@ def kind_check(ctx, fam):
 def kind_ledger(ctx, fam):
     name = fam['name']
     led = ctx.kit.path(fam.get('dir') or ctx.kit.get('ledger.dir', 'ledger'))
-    js, md = os.path.join(led, 'ledger.json'), os.path.join(led, 'ledger.md')
+    js = os.path.join(led, 'ledger.json')
     if not os.path.exists(js):
         return [(name, os.path.relpath(js, ctx.root), 'MISSING', 'no ledger')]
     r = subprocess.run([sys.executable, os.path.join(HERE, 'ledger', 'verify.py'), '--dry'], cwd=ctx.root,
                        env=ctx.kit.env(), capture_output=True, text=True)
-    pend = [l for l in r.stdout.splitlines() if l.startswith('status ')]
+    out = r.stdout.splitlines()
+    pend = [l for l in out if l.startswith('status ')]
     rows = [(name, 'ledger.json statuses', 'STALE' if pend else 'FRESH' if r.returncode == 0 else 'ERROR',
              ('%d status change(s) pending: run verify.py' % len(pend)) if pend else ((r.stdout + r.stderr).strip().splitlines() or ['?'])[-1][:120])]
-    if not os.path.exists(md) or os.path.getmtime(md) + 5 < os.path.getmtime(js):
-        rows.append((name, 'ledger.md', 'STALE', 'older than ledger.json: run verify.py'))
-    else:
-        rows.append((name, 'ledger.md', 'FRESH', 'written after ledger.json'))
+    if MD_STALE in out:
+        rows.append((name, 'ledger.md', 'STALE', MD_STALE))
+    elif r.returncode == 0:
+        rows.append((name, 'ledger.md', 'FRESH', 'reads as ledger.json writes it'))
     return rows
 
 
 KINDS = {'rebuild': kind_rebuild, 'stamps': kind_stamps, 'remote': kind_remote, 'check': kind_check, 'ledger': kind_ledger}
+# the family keys each kind reads without a default (configcheck.py's K4 reads both from here)
+NEEDS = {'rebuild': ('command', 'outputs')}
 
 
 def run(kit, opts):

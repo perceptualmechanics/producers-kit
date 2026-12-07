@@ -25,13 +25,14 @@ A send is recorded at once but counts only once its batch comes back (fetch), so
 never assumed: the next send carries those commits again. --full ignores the record. The record is
 .kit/mac-known-refs.txt in the repository (untracked): SHA<TAB>NAME<TAB>have|sent<TAB>date<TAB>jobs file.
 """
-import hashlib, json, os, re, shutil, subprocess, sys, tarfile, time
+import json, os, re, shutil, subprocess, sys, tarfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 import kitconf  # noqa: E402
 import macrun  # noqa: E402
+from stamplib import sha256  # noqa: E402
 
 
 def git(*a, check=True):
@@ -163,13 +164,6 @@ def safe_extract(tgz, into, top_name):
                 raise SystemExit(f'mac.py fetch: {tgz} holds {m.name!r}, outside {top_name}/ or not a plain file; nothing extracted')
         t.extractall(into, members=ms, **({'filter': 'data'} if hasattr(tarfile, 'data_filter') else {}))
     return os.path.join(into, top_name)
-
-
-def sha256(p):
-    h = hashlib.sha256()
-    with open(p, 'rb') as f:
-        for b in iter(lambda: f.read(1 << 20), b''): h.update(b)
-    return h.hexdigest()
 
 
 def fetch(a):

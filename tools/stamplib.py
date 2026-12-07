@@ -12,6 +12,9 @@ and the stamps file gets one entry per artifact:
         "sources": {"book.md": <sha256 of the source as read>, ...},
         "by": "export.py", "at": "2026-12-03T09:12:00-05:00"}
 
+"at" is when the entry first said what it says: a rebuild that produces the same artifact from the same sources
+leaves the entry, and the file, alone.
+
 Keys are paths relative to the project folder, so the same file means the same thing on every machine (the cloud,
 your Mac, a git worktree under any name). freshness.py reads the file and reports any artifact whose own hash no
 longer matches (EDITED: changed after it was built) or whose sources have changed since (STALE).
@@ -85,6 +88,18 @@ def _now():
     return datetime.datetime.now().astimezone().isoformat(timespec='seconds')
 
 
+def _put(data, key, entry, path):
+    """Stamp `key` with `entry`, timed now. An entry that vouches for exactly what the stamp already says keeps its
+    first time and the file is not rewritten: "at" means since when it has held, and a rebuild that changed nothing
+    leaves a committed stamps file as it was."""
+    old = dict(data.get(key) or {})
+    old.pop('at', None)
+    if old == entry:
+        return
+    data[key] = dict(entry, at=_now())
+    _write(data, path)
+
+
 def _write(data, path):
     tmp = path + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
@@ -103,14 +118,11 @@ def record(artifact, sources=(), by='', path=None):
             # or freshness would read it as MISSING once the temp folder is gone
             return
         path = path or stamps_path(r)
-        data = load(path)
-        data[key] = {
+        _put(load(path), key, {
             'sha256': sha256(artifact),
             'sources': {rel(s, r): sha256(s) for s in sources if s and os.path.exists(s)},
             'by': by,
-            'at': _now(),
-        }
-        _write(data, path)
+        }, path)
     except Exception as ex:  # a stamp is never worth a failed build
         print('stamp: could not record %s: %r' % (artifact, ex))
 
@@ -131,10 +143,8 @@ def record_check(name, sources=(), path=None):
     try:
         r = root()
         path = path or stamps_path(r)
-        data = load(path)
-        data['check:' + name] = {'sources': {rel(s, r): sha256(s) for s in sources if s and os.path.exists(s)},
-                                 'by': name, 'at': _now()}
-        _write(data, path)
+        _put(load(path), 'check:' + name,
+             {'sources': {rel(s, r): sha256(s) for s in sources if s and os.path.exists(s)}, 'by': name}, path)
     except Exception as ex:
         print('stamp: could not record check %s: %r' % (name, ex))
 
@@ -144,9 +154,7 @@ def record_remote(artifact, dest, by='', path=None):
     try:
         r = root()
         path = path or stamps_path(r)
-        data = load(path)
-        data['remote:' + rel(artifact, r)] = {'sha256': sha256(artifact), 'dest': dest, 'by': by, 'at': _now()}
-        _write(data, path)
+        _put(load(path), 'remote:' + rel(artifact, r), {'sha256': sha256(artifact), 'dest': dest, 'by': by}, path)
     except Exception as ex:
         print('stamp: could not record remote %s: %r' % (artifact, ex))
 

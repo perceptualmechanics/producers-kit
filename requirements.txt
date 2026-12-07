@@ -1,3 +1,4 @@
+# Exact pins: the versions the kit was last tested with, so every install builds the same; move them deliberately.
 # The core kit (export, checks, freshness, release, self-tests, ledger, apply, Mac worker) is Python 3 standard library.
 # Python 3.11+ reads kit.toml with tomllib; older Pythons (macOS's own python3 is 3.9) need tomli.
-tomli>=2.0; python_version < "3.11"
+tomli==2.5.0; python_version < "3.11"

@@ -134,6 +134,8 @@ def changes(c, wt):
     return sorted(changed), sorted(deleted)
 
 
+# Not stamplib's: install.sh and macloop.sh copy only the four worker files into the Mac's base folder, so this one
+# reads nothing from tools/.
 def sha256(p):
     h = hashlib.sha256()
     with open(p, 'rb') as f:

@@ -30,7 +30,7 @@ reviewers use for it, and `checks` (patterns searched in the text) that set its 
 | wontfix | decided: tell the next reviewers in their brief, so they stop reporting it |
 
 - `python3 tools/ledger/verify.py` re-searches the text, sets each status, and rewrites `ledger.md`. `--dry` writes
-  nothing (qa runs it as a report-only row).
+  nothing and says whether `ledger.md` still reads as `ledger.json` writes it (qa runs it as a report-only row).
 - `python3 tools/ledger/check_repeats.py <review folder>` sorts a new review's findings into NEW and REPEAT and writes
   `REPEATS.md`. The match is fuzzy: read the table. A REPEAT of a "fixed" entry means the fix was by instance; fix the
   cause, or add a guard. A REPEAT of a "guarded" entry means the guard has a hole.
