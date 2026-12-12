@@ -6,8 +6,8 @@
 It builds a throwaway repository holding these tools and a two-step project, sets up a worker (its own repo, exchange,
 base and cache folders, worker.json) exactly as install.sh would, and then, through the real scripts:
   1. mac.py release on a commit whose steps pass: macloop.sh --once fetches the bundle and runs it; mac.py fetch
-     unpacks the result and checks every file against the manifest's sha256. It must come back clean, with the file the
-     release made listed in the manifest.
+     unpacks the result and checks every file against the manifest's sha256. It must come back clean, with the files the
+     release made listed in the manifest, the one git ignores included.
   2. the same on a commit whose second step fails: it must come back FAILED, stopped at step 2.
   3. mac.py run: one command at one commit, through the queue (macqueue.py, macrun.py); its output must come back.
   4. a queue line mac.py would never write (a name that isn't one file name, a jobs file outside the exchange folder):
@@ -45,7 +45,7 @@ master = "master.md"
 
 [[release.steps]]
 name = "make"
-run = ["{py} -c \\"open('made.txt', 'w').write('made on the worker')\\""]
+run = ["{py} -c \\"[open(f, 'w').write('made on the worker') for f in ('made.txt', 'ignored.txt')]\\""]
 
 [[release.steps]]
 name = "finish"
@@ -66,6 +66,7 @@ def main():
         os.makedirs(os.path.join(repo, 'proj'))
         shutil.copytree(TOOLS, os.path.join(repo, 'tools'), ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
         open(os.path.join(repo, 'proj', 'master.md'), 'w').write('# Test\n')
+        open(os.path.join(repo, '.gitignore'), 'w').write('ignored.txt\n')
         open(os.path.join(repo, 'proj', 'kit.toml'), 'w').write(KIT % 0)
         sh(['git', 'init', '-q', '-b', 'main'], repo)
         sh(['git', 'add', '-A'], repo)
@@ -102,7 +103,7 @@ def main():
             out = sh(mac + ['fetch', name, '--tgz', tgz, '--into', os.path.join(tmp, 'back')], repo)
             m = json.load(open(os.path.join(tmp, 'back', 'release-' + name, 'MANIFEST.json')))
             ok = m['result'] == want and (want == 'FAILED' and m['steps'][-1] == {'step': 2, 'exit': 1, 'seconds': m['steps'][-1]['seconds']}
-                                          or want == 'clean' and 'proj/made.txt' in m['files'])
+                                          or want == 'clean' and {'proj/made.txt', 'proj/ignored.txt'} <= set(m['files']))
             results.append('release %s: %s, %s' % (name, m['result'], 'as sent' if ok else 'NOT as expected: ' + out))
         stage = os.path.join(tmp, 'stage-run')
         sh(mac + ['run', 'hello', '--ref', good, '--stage', stage, '--', 'python3', '-c', 'print("ran at the commit")'], repo)

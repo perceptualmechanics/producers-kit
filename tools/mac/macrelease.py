@@ -11,13 +11,14 @@ A release is a file queue-release-NAME.tsv in the exchange folder whose first li
 with the words separated by spaces (a tab-separated line of three fields is a command batch, macqueue.py's). COMMIT
 must be in the worker's repo: macloop.sh fetches every bundle in the exchange folder first (mac.py release writes one),
 and when worker.json names an `origin`, a missing commit is fetched from there. The files may arrive in any order, so a
-release whose commit isn't there yet stays queued ("no ref" in release-progress.tsv) and is tried again next pass. The worker checks the commit out
-detached into a fresh worktree, links the cache folder (kept across releases) into the project at `cache_link`, then
-runs release.py once per step, so each step has its own wall time, stopping at the first failure.
+release whose commit isn't there yet stays queued ("no ref" in release-progress.tsv) and is tried again next pass. The
+worker checks the commit out detached into a fresh worktree, links the cache folder (kept across releases) into the
+project at `cache_link`, then runs release.py once per step, so each step has its own wall time, stopping at the first
+failure.
 
 It packs macrun-release-NAME.tgz, pass or fail, holding release-NAME/release.log, release-NAME/MANIFEST.json (commit,
-steps with exit codes and seconds, every changed or new file with its sha256, every deleted file) and
-release-NAME/files/<repo path> for each changed or new file. A packed release is never run again: queue a new NAME.
+steps with exit codes and seconds, every changed or new file, ignored by git or not, with its sha256, every deleted file)
+and release-NAME/files/<repo path> for each changed or new file. A packed release is never run again: queue a new NAME.
 release-progress.tsv in the exchange folder shows the one running and the last day's.
 
 When cache-NAME.tgz sits beside the queue file (mac.py release --cache DIR writes it), its members (all under cache/)
@@ -130,8 +131,9 @@ def take_cache(c, name, say):
 
 
 def changes(c, wt):
-    """(changed or new paths, deleted paths) against the commit, the cache link left out."""
-    r = git(c, 'status', '--porcelain=v1', '-z', '--untracked-files=all', cwd=wt)
+    """(changed or new paths, deleted paths) against the commit, the cache link left out. Files git ignores count: the
+    worktree began as the commit alone, so the release made them, and built outputs are often ignored."""
+    r = git(c, 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignored', cwd=wt)
     link = os.path.normpath(os.path.join(c.get('project', '.'), c.get('cache_link', '.cache')))
     changed, deleted = [], []
     for e in r.stdout.split('\0'):

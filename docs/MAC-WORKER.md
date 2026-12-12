@@ -43,7 +43,7 @@ python3 tools/mac/mac.py fetch r1 --tgz <exchange>/macrun-release-r1.tgz
 - The loop fetches every bundle, takes its own scripts from the newest `mac/worker` ref (so it updates itself), runs
   queued releases (`macrelease.py`), then a slice of the command queue (`macqueue.py`, `macrun.py`).
 - A release runs in a fresh worktree, one step at a time, so each step has its own time in the manifest; it stops at
-  the first failure and is packed either way.
+  the first failure and is packed either way, with every file it made or changed, the ones git ignores included.
 - Work runs at low priority (`nice 10`) and at most `jobs` at once (or the number in `mac-jobs.txt` in the exchange
   folder), so your own work comes first.
 - `progress.tsv` and `release-progress.tsv` in the exchange folder say what is running; read them with `cat`.
