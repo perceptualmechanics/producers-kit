@@ -11,6 +11,7 @@ caught), in a temp folder.
 4. export.py takes comments out and leaves code alone: one shown in a code block or a code span is text.
 5. export.py leaves out a section writing.not_printed names, and the outline still gives lines in the master.
 6. stalelint reads "(see above)" as prose and "twenty-six" as 26, and flags a pointer to a section that isn't printed.
+7. ledger/verify.py reads an entry added by hand with no status or count: --dry says what would change.
 Exit 0 when every promise holds; 1 otherwise.
 """
 import json, os, shutil, subprocess, sys, tempfile
@@ -75,6 +76,14 @@ def main():
         rc, out = tool('stalelint.py', '--project', proj)
         results.append(('stalelint flags the pointer no reader can follow, and only that',
                         rc == 1 and "X1] no heading is called 'Notes'" in out and 'stalelint: 1 flag(s)' in out, out))
+
+        os.makedirs(os.path.join(proj, 'ledger'))
+        json.dump({'sources': {'master': 'master.md'}, 'entries': [
+            {'id': 'new', 'category': 'facts', 'summary': 'added by hand', 'seen': ['review-1'], 'status_set_by': 'check',
+             'checks': [{'file': 'master', 'expect': 'absent', 're': 'theirs'}]}]}, open(os.path.join(proj, 'ledger', 'ledger.json'), 'w'))
+        open(os.path.join(proj, 'ledger', 'ledger.md'), 'w').close()
+        rc, out = tool(os.path.join('ledger', 'verify.py'), '--dry', '--project', proj)
+        results.append(('a ledger entry added by hand is read', rc == 0 and 'open -> fixed' in out, out))
 
         for name, ok, out in results:
             print('  %s: %s' % (name, 'as promised' if ok else 'FAILED: ' + out[-300:]))

@@ -77,7 +77,6 @@ def verify(kit, data):
             n, ok = run_check(chk, texts)
             chk['hits'], chk['ok'] = n, ok
             results.append(ok)
-        e['times_seen'] = len(e['seen'])
         if e.get('status_set_by') == 'check':
             if not results:
                 warnings.append('%s: status is set by check but it has no checks' % e['id'])
@@ -184,7 +183,10 @@ def main(argv):
         if e['category'] not in cats:
             print('%s: unknown category %s (categories: %s)' % (e['id'], e['category'], ', '.join(cats)))
             return 2
-        if e.get('status') and e['status'] not in STATUSES:
+        # an entry added by hand may leave these out: one is counted, the other is open until a check or a hand says more
+        e['times_seen'] = len(e['seen'])
+        e['status'] = e.get('status') or 'open'
+        if e['status'] not in STATUSES:
             print('%s: unknown status %s' % (e['id'], e['status']))
             return 2
     if dry:
