@@ -291,6 +291,15 @@ new = "run = [\"{py} {tools}/mirrror.py\""
 expect = '\[K1\]'
 
 [[selftest.plants]]
+name = "mirror-same-name"
+check = "mirror"
+run = "{py} {tools}/mirror.py"
+file = "kit.toml"
+old = "\"out/export/b\u006Fok.md\"]"
+new = "\"out/export/book.md\", \"book.md\"]"
+expect = 'more than one book\.md'
+
+[[selftest.plants]]
 name = "release-stops"
 check = "release"
 run = "{py} {tools}/release.py --to 1"

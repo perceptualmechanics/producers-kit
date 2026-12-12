@@ -4,7 +4,7 @@
     python3 tools/mirror.py [--project DIR] [--check]
 
 Copies each file in kit.toml [mirror] files into [mirror] dest (a synced folder: a shared drive, a cloud folder, a
-web host's upload folder), under the same name, and records a remote: stamp of each, so freshness.py's remote family
+web host's upload folder), under the same name (so no two may share one), and records a remote: stamp of each, so freshness.py's remote family
 can say FRESH (the copy there is the file as built now) or BEHIND (the file moved on since it was sent).
 --check only compares and prints; it copies nothing. Run it last: nothing leaves the machine before pipeline.py is clean.
 """
@@ -24,6 +24,10 @@ def main(argv):
     dest = kit.path(kit.get('mirror.dest', 'mirror'))
     files = kit.get('mirror.files', [])
     late = 0
+    names = [os.path.basename(f) for f in files]
+    twice = sorted({n for n in names if names.count(n) > 1})
+    if twice:                        # every file lands in one folder: the second would replace the first
+        print('mirror: kit.toml [mirror] files has more than one %s; nothing was sent' % ', '.join(twice)); return 1
     for f in files:
         src = kit.path(f)
         if not os.path.exists(src):

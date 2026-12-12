@@ -62,7 +62,7 @@ These are built into the defaults, not just written here.
 
 `examples/sample-book/` is *The Small Plot*, a short gardening handbook written to exercise every part: one master,
 a data file the prose must agree with, one entry in each list, a ledger with four findings, a sample agent pass, and
-23 self-test plants, one or more for every check. Its outputs (`out/`) are committed so you can see them, and they
+24 self-test plants, one or more for every check. Its outputs (`out/`) are committed so you can see them, and they
 keep the two layers: `out/export/intro.md` and the site's front page are the short layer; the chapters, the full
 reader edition and the PDF are the deep one.
 
