@@ -17,8 +17,8 @@ What it flags
 How it reads the texts
   - A cross-reference is "(see A)", "(see A, B)" or 'see "A"'. A is any heading in any text; each part after it must
     be a heading under the part before it. Reading stops at the first part that starts with a lower-case word
-    ("(see Beds, above)"). Bold and italic marks are ignored.
-  - A count is found by the phrases in counts.json, where (NUM) stands for a number word up to twenty or digits.
+    ("(see Beds, above)"), and "(see above)", which starts with one and names no heading, isn't a reference. Bold and italic marks are ignored.
+  - A count is found by the phrases in counts.json, where (NUM) stands for a number word up to ninety-nine or digits.
     "compute": {"under": "Heading", "level": N} counts the headings of level N under that heading.
 
 Fixing a flag
@@ -40,8 +40,10 @@ HINTS = {
     "C1": "correct the number in the sentence",
     "C2": "update counts.json if the change was meant; then C1 finds every stale sentence",
 }
-NUMS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
-                                   "fifteen sixteen seventeen eighteen nineteen twenty".split())}
+ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
+        "eighteen nineteen").split()
+TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+NUMS = {w: i for i, w in enumerate(ONES + [t + ("-" + o if o != "zero" else "") for t in TENS for o in ONES[:10]])}
 NUM_RE = r"(\d+|%s)" % "|".join(sorted(NUMS, key=len, reverse=True))
 SEE = re.compile(r"\(see ([^()]+)\)", re.I)
 SEE_Q = re.compile(r"\bsee [\"“]([^\"”]+)[\"”]", re.I)
@@ -87,6 +89,8 @@ def lint_refs(path, lines, index, allow, flags, seen):
         found += [(m, [m.group(1).strip()]) for m in SEE_Q.finditer(ln.text)]
         for m, parts in found:
             code, how = resolve(parts, index)
+            if code == "X1" and m.re is SEE and parts[0][:1].islower():
+                continue                                # prose: "(see above)"
             seen.append((path, ln.no, m.group(0), code or "ok", how))
             if code and not lintlib.allowed(allow, code, ln.text):
                 msg = ("no heading is called '%s'" % how) if code == "X1" else ("'%s': no such heading there" % how)

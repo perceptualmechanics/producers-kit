@@ -10,6 +10,7 @@ caught), in a temp folder.
 3. export.py splits chapters only at headings a reader sees: a heading inside a comment starts no chapter.
 4. export.py takes comments out and leaves code alone: one shown in a code block or a code span is text.
 5. export.py leaves out a section writing.not_printed names, and the outline still gives lines in the master.
+6. stalelint reads "(see above)" as prose and "twenty-six" as 26, and flags a pointer to a section that isn't printed.
 Exit 0 when every promise holds; 1 otherwise.
 """
 import json, os, shutil, subprocess, sys, tempfile
@@ -66,6 +67,14 @@ def main():
         made = {n: open(os.path.join(tmp, 'export', n)).read() for n in ('book.md', 'outline.json')} if rc == 0 else {}
         results.append(('a section not printed is not exported', made and 'ours' not in made['book.md'] and 'Deeper' not in made['book.md']
                         and [(h['title'], h['line']) for h in json.loads(made['outline.json'])] == [('One', 1), ('Two', 7)], repr(made)))
+
+        os.makedirs(os.path.join(proj, 'lists'))
+        json.dump({'counts': [{'id': 'beds', 'what': 'beds', 'n': 26, 'phrases': [r'\b(NUM) beds']}]},
+                  open(os.path.join(proj, 'lists', 'counts.json'), 'w'))
+        open(os.path.join(proj, 'master.md'), 'w').write('# One\nTwenty-six beds (see above).\n(see Notes)\n# Notes\nours\n')
+        rc, out = tool('stalelint.py', '--project', proj)
+        results.append(('stalelint flags the pointer no reader can follow, and only that',
+                        rc == 1 and "X1] no heading is called 'Notes'" in out and 'stalelint: 1 flag(s)' in out, out))
 
         for name, ok, out in results:
             print('  %s: %s' % (name, 'as promised' if ok else 'FAILED: ' + out[-300:]))
