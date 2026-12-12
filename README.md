@@ -16,8 +16,9 @@ python3 tools/freshness.py --project examples/sample-book -v   # every output an
 ```
 
 Then change a sentence in `examples/sample-book/book.md` and run the third command again: the outputs built from it
-now read STALE, and `release.py` brings them back. The PDF and site steps need `pip install -r requirements-publish.txt`
-and `python3 -m playwright install chromium`; without them those steps say SKIPPED and the rest runs.
+now read STALE, and `release.py` brings them back. For that the PDF and site need `pip install -r requirements-publish.txt`
+and `python3 -m playwright install chromium`. Without them those two say SKIPPED: an unchanged book still releases, but
+after a change the release stops at step 2, because it won't send out a PDF that is behind the text.
 
 **Start your own project:** copy `template/` and `tools/` into a new repository, set `[project] name` in `kit.toml`,
 write in `master.md`, and run `python3 tools/release.py`.
