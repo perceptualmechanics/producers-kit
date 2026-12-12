@@ -18,7 +18,7 @@ dest = "out/export"           # export.py writes book.md, intro.md, chapters/, o
 texts = ["master.md"]         # what the writing checks read
 data = []                     # JSON files whose strings readers also see
 lists = "lists"               # the per-project lists: wording, terms, facts, counts, textlint, sync, allow
-not_printed = ["Notes for Editors"]   # sections the prose checks skip (headings by name)
+not_printed = ["Notes for Editors"]   # sections readers never get: export leaves them out, the prose checks skip them (headings by name)
 # read_in_order = true        # a book read front to back: termlint reads all texts as one, in order
 
 [gate]

@@ -4,7 +4,8 @@
     python3 tools/export.py [--project DIR] [--dest DIR] [--clean]
 
 Reads the master (kit.toml project.master; or export.sources, a list of files read in order as one book, for a
-manuscript kept one file a chapter) and writes into export.dest (default out/export):
+manuscript kept one file a chapter), leaves out every section kit.toml's writing.not_printed names, and writes into
+export.dest (default out/export):
   book.md        the reader edition: the whole master with every comment taken out (one shown in code is text, and stays)
   intro.md       the short layer: the chapter marked <!-- @intro --> (one screen that gets a reader started)
   chapters/      one file a chapter (NN-slug.md), the deep layer, for anyone who wants one part
@@ -27,7 +28,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kitconf  # noqa: E402
 import stamplib  # noqa: E402
-from lintlib import blank_comments, comments, sub_comments  # noqa: E402  (one reading of a comment, the lints' and the exporter's)
+from lintlib import blank_comments, comments, kit_lines, sub_comments  # noqa: E402  (one reading, the lints' and the exporter's)
 
 HEADING = re.compile(r'^(#{1,6})\s+(.*?)\s*#*\s*$')
 
@@ -112,8 +113,8 @@ def sources(kit):
 def build(kit):
     md = ''
     for p in sources(kit):
-        with open(p, encoding='utf-8') as f:
-            md += f.read().rstrip('\n') + '\n\n'
+        # a section under writing.not_printed is blanked, not cut, so outline.json still gives lines in the master
+        md += '\n'.join(ln.raw if ln.prints else '' for ln in kit_lines(kit, p)).rstrip('\n') + '\n\n'
     files = {}
     for fn in OUTPUTS:
         files.update(fn(kit, md))

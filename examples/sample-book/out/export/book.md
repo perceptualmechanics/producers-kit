@@ -175,10 +175,3 @@ Rest, read and plan. Order seeds, repair the bed frames, and turn the compost he
 **Raised bed.** A bottomless box of soil that sits on the ground, narrow enough to reach the middle from either side.
 
 **Succession sowing.** Small sowings made at intervals, so the harvest comes a little at a time.
-
-# Notes for Editors
-
-This section is for the people making the book. The writing checks skip it (kit.toml, writing.not_printed), so working words such as TODO or first draft may appear here and nowhere else.
-
-- The planting table is data/crops.json. Change a number in both places or neither; synclint checks that they agree.
-- The six-crops count is in lists/counts.json. Add a crop and the count tells you every sentence to update.

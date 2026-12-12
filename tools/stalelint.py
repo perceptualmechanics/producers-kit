@@ -7,7 +7,7 @@ Exit code 0 when clean, 1 when anything is flagged, 2 on a usage error. Report-o
 --refs lists every cross-reference it read and where it resolved. --counts lists every count and its number.
 
 What it flags
-  X1  a cross-reference to a section no text has: "(see Watering)" when no heading is called Watering;
+  X1  a cross-reference to a section no printed text has: "(see Watering)" when no heading is called Watering;
       'see "Watering"'; a link to "#watering" in a file with no heading of that slug
   X2  a cross-reference whose first part is real but whose next part isn't under it: "(see Beds, Paths)" when the
       Beds section has no heading called Paths
@@ -58,7 +58,8 @@ def slug(text):
 
 
 def heads_of(lines):
-    return [(ln.level, key(ln.heads[-1]), tuple(key(h) for h in ln.heads[:-1]), ln.no) for ln in lines if ln.kind == "heading"]
+    return [(ln.level, key(ln.heads[-1]), tuple(key(h) for h in ln.heads[:-1]), ln.no) for ln in lines
+            if ln.kind == "heading" and ln.prints]
 
 
 def resolve(parts, index):
@@ -78,7 +79,7 @@ def resolve(parts, index):
 
 
 def lint_refs(path, lines, index, allow, flags, seen):
-    slugs = {slug(ln.heads[-1]) for ln in lines if ln.kind == "heading"}
+    slugs = {slug(ln.heads[-1]) for ln in lines if ln.kind == "heading" and ln.prints}
     for ln in lines:
         if ln.kind in ("comment", "fence", "heading") or not ln.prints:
             continue

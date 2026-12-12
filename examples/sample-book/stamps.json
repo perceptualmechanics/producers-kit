@@ -1,9 +1,9 @@
 {
  "check:gate": {
-  "at": "2026-12-03T07:29:07-05:00",
+  "at": "2026-12-12T11:52:16-05:00",
   "by": "gate",
   "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031",
+   "book.md": "ae56cb3884de32e033dfc9082042e0fccac9640750519d4bd66bc994e5a4f6dd",
    "data/crops.json": "8489150581ab5a3935abfd643f561700aa6d2a1019c254912a4dbb80832b41aa",
    "lists/allow.json": "0f50369aa217785a4638b2fe79ce7d2684dca7b9735bba12df52fd41b38c7685",
    "lists/counts.json": "82f4e61d3c4ff33c2fac6ffb526ee4b742cdf6e84d59eeede304cb4eedd6cc46",
@@ -15,108 +15,100 @@
   }
  },
  "out/The Small Plot.pdf": {
-  "at": "2026-12-03T07:29:06-05:00",
+  "at": "2026-12-12T11:52:16-05:00",
   "by": "pdf.py",
-  "sha256": "f37cec21575d3f496f8302225e864a8ca700ba5a4a85da528e832be77314bcfe",
+  "sha256": "a3a06fac971368269e5aeba6cf71b29d1d3e1377e0985d8e93b268f0e9459bd4",
   "sources": {
    "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
-   "out/export/book.md": "ee68c044e5c1f0aedf848296c72b4d868e4ee2d09777e37b85b80bd8262d64d6"
+   "out/export/book.md": "8bd5c4e95314fdf248fa909165ed5699b546a8950e574b7ad6d31fcb7696e3f2"
   }
  },
  "out/export/book.md": {
-  "at": "2026-12-03T07:29:04-05:00",
+  "at": "2026-12-12T11:52:13-05:00",
   "by": "export.py",
-  "sha256": "ee68c044e5c1f0aedf848296c72b4d868e4ee2d09777e37b85b80bd8262d64d6",
+  "sha256": "8bd5c4e95314fdf248fa909165ed5699b546a8950e574b7ad6d31fcb7696e3f2",
   "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+   "book.md": "ae56cb3884de32e033dfc9082042e0fccac9640750519d4bd66bc994e5a4f6dd"
   }
  },
  "out/export/chapters/01-at-a-glance.md": {
-  "at": "2026-12-03T07:29:04-05:00",
+  "at": "2026-12-12T11:52:13-05:00",
   "by": "export.py",
   "sha256": "a774803e0359d3abc525520a1904afa19fcecc807bceb51f023f0a0880158cb2",
   "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+   "book.md": "ae56cb3884de32e033dfc9082042e0fccac9640750519d4bd66bc994e5a4f6dd"
   }
  },
  "out/export/chapters/02-planning-the-plot.md": {
-  "at": "2026-12-03T07:29:04-05:00",
+  "at": "2026-12-12T11:52:13-05:00",
   "by": "export.py",
   "sha256": "73e0e4232e38d168c44a316a1e992a53e3f0eefcd52519c00a229a84e9d5fbad",
   "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+   "book.md": "ae56cb3884de32e033dfc9082042e0fccac9640750519d4bd66bc994e5a4f6dd"
   }
  },
  "out/export/chapters/03-soil-and-compost.md": {
-  "at": "2026-12-03T07:29:04-05:00",
+  "at": "2026-12-12T11:52:13-05:00",
   "by": "export.py",
   "sha256": "513e5677aaf73278a99c94d68c6af19090e433a28928e4081c8345bc8f3262bb",
   "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+   "book.md": "ae56cb3884de32e033dfc9082042e0fccac9640750519d4bd66bc994e5a4f6dd"
   }
  },
  "out/export/chapters/04-the-crops.md": {
-  "at": "2026-12-03T07:29:04-05:00",
+  "at": "2026-12-12T11:52:13-05:00",
   "by": "export.py",
   "sha256": "d87417d05273000845e5cf5e75a1efef235dea1e3d6e9f74b6ec158d075d3ac4",
   "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+   "book.md": "ae56cb3884de32e033dfc9082042e0fccac9640750519d4bd66bc994e5a4f6dd"
   }
  },
  "out/export/chapters/05-watering.md": {
-  "at": "2026-12-03T07:29:04-05:00",
+  "at": "2026-12-12T11:52:13-05:00",
   "by": "export.py",
   "sha256": "57b0dbb3cdcd6fb071cad595d5aaa83ee66d1a245bf1f39b1c4d377584c08aac",
   "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+   "book.md": "ae56cb3884de32e033dfc9082042e0fccac9640750519d4bd66bc994e5a4f6dd"
   }
  },
  "out/export/chapters/06-pests-and-problems.md": {
-  "at": "2026-12-03T07:29:04-05:00",
+  "at": "2026-12-12T11:52:13-05:00",
   "by": "export.py",
   "sha256": "f4314f8aabd57dbaf67e0ca0ac0906c4dd83e4b5658f364d19b3fd9f8b55c226",
   "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+   "book.md": "ae56cb3884de32e033dfc9082042e0fccac9640750519d4bd66bc994e5a4f6dd"
   }
  },
  "out/export/chapters/07-through-the-year.md": {
-  "at": "2026-12-03T07:29:04-05:00",
+  "at": "2026-12-12T11:52:13-05:00",
   "by": "export.py",
   "sha256": "ef7b6dfeecfb9cdc35037e32be6372a93fab77c90faab6f3093fac9ee4814e45",
   "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+   "book.md": "ae56cb3884de32e033dfc9082042e0fccac9640750519d4bd66bc994e5a4f6dd"
   }
  },
  "out/export/chapters/08-glossary.md": {
-  "at": "2026-12-03T07:29:04-05:00",
+  "at": "2026-12-12T11:52:13-05:00",
   "by": "export.py",
   "sha256": "2bfcd43cdd9eb125acda9d1689e732c82d76e7cb13dd0d13d81cd00312f8632d",
   "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
-  }
- },
- "out/export/chapters/09-notes-for-editors.md": {
-  "at": "2026-12-03T07:29:04-05:00",
-  "by": "export.py",
-  "sha256": "9d2cc1f4a8e2f205fde260bc0786ee7ec1047b4ddb93dd2d5984c7d2e4786df5",
-  "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+   "book.md": "ae56cb3884de32e033dfc9082042e0fccac9640750519d4bd66bc994e5a4f6dd"
   }
  },
  "out/export/intro.md": {
-  "at": "2026-12-03T07:29:04-05:00",
+  "at": "2026-12-12T11:52:13-05:00",
   "by": "export.py",
   "sha256": "38ea0576f50a64cc223865b731f8f3d67909ab9d75d651cc936ee61f181cb029",
   "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+   "book.md": "ae56cb3884de32e033dfc9082042e0fccac9640750519d4bd66bc994e5a4f6dd"
   }
  },
  "out/export/outline.json": {
-  "at": "2026-12-03T07:29:04-05:00",
+  "at": "2026-12-12T11:52:13-05:00",
   "by": "export.py",
-  "sha256": "ebf3297bfccd7069a2d6eba01f29184e7fecd2711527ec387cd3ebbf6c036b47",
+  "sha256": "c8a6a71ee9283c761347a22d8e62f67da4b049691902519f6f4b2cfa9fb0e34e",
   "sources": {
-   "book.md": "1d6d3ca7d730eeef84d4f18a1d487b05bcb11e0829fa66531da23ffd314e4031"
+   "book.md": "ae56cb3884de32e033dfc9082042e0fccac9640750519d4bd66bc994e5a4f6dd"
   }
  },
  "out/site/01-at-a-glance.html": {
@@ -183,27 +175,18 @@
   }
  },
  "out/site/08-glossary.html": {
-  "at": "2026-12-03T07:29:06-05:00",
+  "at": "2026-12-12T11:52:16-05:00",
   "by": "site.py",
-  "sha256": "bbe16877237b79b81b59daa8e2e8bcf3de7f50704e5cf8ca7c2041679b2e8f15",
+  "sha256": "a9cf5e886e4542a2ddc87745443f7bbae32fceae50f415d574cbc5f6be68390e",
   "sources": {
    "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
    "out/export/chapters/08-glossary.md": "2bfcd43cdd9eb125acda9d1689e732c82d76e7cb13dd0d13d81cd00312f8632d"
   }
  },
- "out/site/09-notes-for-editors.html": {
-  "at": "2026-12-03T07:29:06-05:00",
-  "by": "site.py",
-  "sha256": "77b3e19894fb0c40a75831a2f5b11d45e3c94b11a910cd5a66e2cf08ada82c88",
-  "sources": {
-   "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
-   "out/export/chapters/09-notes-for-editors.md": "9d2cc1f4a8e2f205fde260bc0786ee7ec1047b4ddb93dd2d5984c7d2e4786df5"
-  }
- },
  "out/site/index.html": {
-  "at": "2026-12-03T07:29:06-05:00",
+  "at": "2026-12-12T11:52:16-05:00",
   "by": "site.py",
-  "sha256": "72ec464678ec9c2cdc54dbce58cb2f66ace6e7277472fc66af3403131b1eb10b",
+  "sha256": "1bda15d853cbfa22f3cb1817e26b8707e251fd84b8bd1bd12eea7785650a1f91",
   "sources": {
    "../../tools/publish/theme.css": "c52b30f61966d9b892025b19e4b4a40c9557dfb72c9d7faf22ff3d314e0f56f5",
    "out/export/chapters/01-at-a-glance.md": "a774803e0359d3abc525520a1904afa19fcecc807bceb51f023f0a0880158cb2",
@@ -214,7 +197,6 @@
    "out/export/chapters/06-pests-and-problems.md": "f4314f8aabd57dbaf67e0ca0ac0906c4dd83e4b5658f364d19b3fd9f8b55c226",
    "out/export/chapters/07-through-the-year.md": "ef7b6dfeecfb9cdc35037e32be6372a93fab77c90faab6f3093fac9ee4814e45",
    "out/export/chapters/08-glossary.md": "2bfcd43cdd9eb125acda9d1689e732c82d76e7cb13dd0d13d81cd00312f8632d",
-   "out/export/chapters/09-notes-for-editors.md": "9d2cc1f4a8e2f205fde260bc0786ee7ec1047b4ddb93dd2d5984c7d2e4786df5",
    "out/export/intro.md": "38ea0576f50a64cc223865b731f8f3d67909ab9d75d651cc936ee61f181cb029"
   }
  },
@@ -227,15 +209,15 @@
   }
  },
  "remote:out/The Small Plot.pdf": {
-  "at": "2026-12-03T07:29:10-05:00",
+  "at": "2026-12-12T11:52:22-05:00",
   "by": "mirror.py",
   "dest": "mirror",
-  "sha256": "f37cec21575d3f496f8302225e864a8ca700ba5a4a85da528e832be77314bcfe"
+  "sha256": "a3a06fac971368269e5aeba6cf71b29d1d3e1377e0985d8e93b268f0e9459bd4"
  },
  "remote:out/export/book.md": {
-  "at": "2026-12-03T07:29:10-05:00",
+  "at": "2026-12-12T11:52:22-05:00",
   "by": "mirror.py",
   "dest": "mirror",
-  "sha256": "ee68c044e5c1f0aedf848296c72b4d868e4ee2d09777e37b85b80bd8262d64d6"
+  "sha256": "8bd5c4e95314fdf248fa909165ed5699b546a8950e574b7ad6d31fcb7696e3f2"
  }
 }

@@ -24,7 +24,7 @@ import publib  # noqa: E402
 import stamplib  # noqa: E402
 
 # homemade: the share of the text's words the printed PDF must give back. A face that failed to load prints next to
-# nothing; a good print gives back a little more than the text, its running heads and page numbers (2231 of 2198,
+# nothing; a good print gives back a little more than the text, its running heads and page numbers (2161 of 2128,
 # 1.015, for the sample book).
 PRINTED = 0.9
 # Chromium writes the time of printing into every PDF, and nothing else differs between two prints of the same page

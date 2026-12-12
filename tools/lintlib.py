@@ -6,7 +6,7 @@ Nothing here flags anything. Every check reads the texts the same way, through t
   lines(path)          lines with their chapter (the level-1 heading), heading trail, kind (text, heading, table,
                        comment, fence), level, and whether the line prints; comments are blanked so line numbers hold.
                        A line under a heading named in kit.toml writing.not_printed (an editors' notes section) has
-                       prints = False, and the prose checks skip it
+                       prints = False: the prose checks skip it, and export.py leaves it out
   json_strings(path)   a JSON data file read as its string values of three words or more, each with the line of the
                        file it came from (writing.data: the data files say things to readers too)
   allow lines          lists/allow.json, {"<check>": [{"rule": id, "text": exact text on the line, "why": reason}]}:

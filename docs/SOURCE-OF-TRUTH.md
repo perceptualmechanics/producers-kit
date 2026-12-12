@@ -22,8 +22,8 @@
   in a code block or a code span is text, and does). A comment of the form
   `<!-- @name ... -->` is a directive a tool reads (`@intro` marks the short layer); any other comment is a note to
   self, and `textlint` reports it so notes don't pile up.
-- **Sections for editors.** A heading listed in `writing.not_printed` ("Notes for Editors") holds working notes the
-  prose checks skip.
+- **Sections for editors.** A heading listed in `writing.not_printed` ("Notes for Editors") holds working notes: the
+  exporter leaves it out of every output, and the prose checks skip it.
 - **Two layers.** Mark one chapter `<!-- @intro -->`: one screen that gets a reader started. The rest of the book is the
   deep layer, one chapter at a time. The exporter and the site keep that shape.
 
