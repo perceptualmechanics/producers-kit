@@ -75,6 +75,7 @@ def exchange():
 
 def check_name(name, what):
     if macrun.bad_ids([name]): raise SystemExit(f'mac.py {what}: {name!r} is not a safe file name')
+    if what == 'send' and name.startswith('release-'): raise SystemExit(f'mac.py send: {name!r}: a queue file named queue-release-... is a release; pick another name')
     if any(r[1] == name for r in record()): raise SystemExit(f'mac.py {what}: {name!r} was sent before (its result would read as done); pick a new name')
 
 
@@ -191,6 +192,8 @@ def fetch(a):
         d = safe_extract(tgz, into, f'out-{name}')
         jobsf = next((r[4] for r in mine if len(r) > 4 and r[4]), '')
         ids = [l.split('\t', 1)[0] for l in open(jobsf) if l.strip() and not l.startswith('#')] if jobsf and os.path.exists(jobsf) else []
+        if not ids: raise SystemExit(f'mac.py fetch {name}: unpacked in {d}, but its jobs file ({jobsf or "none recorded"}) is gone, so nothing says '
+                                     'whether it is complete; its commits are not marked as the Mac\'s')
         outs = {i: open(os.path.join(d, i + '.out')).read() for i in ids if os.path.exists(os.path.join(d, i + '.out'))}
         ok = sum('\n--rc 0--' in v for v in outs.values())
         complete = len(outs) == len(ids)

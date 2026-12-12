@@ -15,6 +15,8 @@ base and cache folders, worker.json) exactly as install.sh would, and then, thro
   5. the record of what was sent: two repositories whose git folders sit side by side must each keep their own.
   6. a release whose queue file arrives before its bundle: it must wait, and come back clean once the bundle is there.
   7. two passes of the queue at once (the agent and a hand run): the job must run once.
+  8. mac.py must refuse a batch named release-... (the release worker would take it), and a fetch whose jobs file is
+     gone (it can't say the batch is complete).
 Exit 0 when every one comes back as sent; 1 otherwise. Nothing outside the temp folder is touched.
 """
 import glob, json, os, shutil, subprocess, sys, tempfile, time
@@ -111,6 +113,9 @@ def main():
             sh(mac + ['fetch', 'hello', '--tgz', tgz, '--into', os.path.join(tmp, 'back')], repo)
             outs = glob.glob(os.path.join(tmp, 'back', 'out-hello', '*.out'))
             txt = open(outs[0]).read() if outs else ''
+            os.remove(os.path.join(stage, 'jobs-hello.tsv'))
+            out = sh(mac + ['fetch', 'hello', '--tgz', tgz, '--into', os.path.join(tmp, 'back')], repo, check=False)
+            results.append('fetch with no jobs file: %s' % ('refused, as sent' if 'jobs file' in out else 'NOT refused: ' + out))
             results.append('run hello: %s' % ('as sent' if 'ran at the commit' in txt and '--rc 0--' in txt else 'NOT as expected: ' + txt[-200:]))
         else:
             results.append('run hello: nothing came back')
@@ -136,6 +141,8 @@ def main():
         then = sh(loop, tmp)
         results.append('release before its bundle: %s' % ('waited, then clean, as sent' if 'early: waiting' in first and 'early: clean' in then
                                                           else 'NOT as expected: ' + first[-200:] + ' / ' + then[-200:]))
+        out = sh(mac + ['run', 'release-x', '--ref', good, '--stage', os.path.join(tmp, 'stage-x'), '--', 'true'], repo, check=False)
+        results.append('batch named release-x: %s' % ('refused, as sent' if 'pick another name' in out else 'NOT refused: ' + out))
         # a queue line mac.py would never write: a name with a slash, and a jobs file outside the exchange folder
         open(os.path.join(c['exchange'], 'queue-escape.tsv'), 'w').write('a/b\t%s\t../jobs.txt\n' % good)
         out = sh(loop, tmp)
