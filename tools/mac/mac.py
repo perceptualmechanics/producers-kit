@@ -182,10 +182,11 @@ def fetch(a):
         bad = [p for p, h in m.get('files', {}).items()
                if not os.path.exists(os.path.join(d, 'files', p)) or sha256(os.path.join(d, 'files', p)) != h]
         if bad: raise SystemExit(f'mac.py fetch: {len(bad)} files do not match the manifest (first {bad[0]}): do not use this release')
+        complete = 'files' in m           # listed only once the commit was checked out: else the Mac may not have it
         steps = ', '.join(f'step {s["step"]} exit {s["exit"]} {s["seconds"]:.0f}s' for s in m['steps'])
         print(f'mac.py fetch {name}: release {m["result"]} at {m["commit"][:12]} ({steps}); {len(m.get("files", {}))} files changed, '
-              f'each matching its sha256, {len(m.get("deleted", []))} deleted, in {d}/files (log: {d}/release.log)')
-        complete = True
+              f'each matching its sha256, {len(m.get("deleted", []))} deleted, in {d}/files (log: {d}/release.log)'
+              + ('' if complete else '; NOT checked out, so its commits are not marked as the Mac\'s'))
     else:
         d = safe_extract(tgz, into, f'out-{name}')
         jobsf = next((r[4] for r in mine if len(r) > 4 and r[4]), '')

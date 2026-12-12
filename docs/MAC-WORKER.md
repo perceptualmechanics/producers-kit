@@ -26,8 +26,9 @@ python3 tools/mac/mac.py release r1 --commit <full sha>        # run release.py 
 python3 tools/mac/mac.py run job1 --ref HEAD -- python3 tools/qa.py   # one command at one commit
 ```
 
-Each writes a few files and a `commit.tsv` listing where they go in the exchange folder (the queue file last). Get
-them there however suits you, as long as only you can write there: a private synced folder, a file bridge, a USB stick. Then collect the result:
+Each writes a few files and a `commit.tsv` listing where they go in the exchange folder (the queue file last, though
+work whose commit hasn't arrived waits for it). Get them there however suits you, as long as only you can write there:
+a private synced folder, a file bridge, a USB stick. Then collect the result:
 
 ```
 python3 tools/mac/mac.py fetch r1 --tgz <exchange>/macrun-release-r1.tgz

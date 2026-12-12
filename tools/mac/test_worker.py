@@ -13,6 +13,7 @@ base and cache folders, worker.json) exactly as install.sh would, and then, thro
   4. a queue line mac.py would never write (a name that isn't one file name, a jobs file outside the exchange folder):
      the queue must refuse it and make no worktree.
   5. the record of what was sent: two repositories whose git folders sit side by side must each keep their own.
+  6. a release whose queue file arrives before its bundle: it must wait, and come back clean once the bundle is there.
 Exit 0 when every one comes back as sent; 1 otherwise. Nothing outside the temp folder is touched.
 """
 import glob, json, os, shutil, subprocess, sys, tempfile
@@ -112,6 +113,17 @@ def main():
             results.append('run hello: %s' % ('as sent' if 'ran at the commit' in txt and '--rc 0--' in txt else 'NOT as expected: ' + txt[-200:]))
         else:
             results.append('run hello: nothing came back')
+        open(os.path.join(repo, 'proj', 'kit.toml'), 'w').write(KIT % 0)
+        sh(['git', 'commit', '-q', '-am', 'a later release'], repo)
+        stage = os.path.join(tmp, 'stage-early')
+        sh(mac + ['release', 'early', '--commit', sh(['git', 'rev-parse', 'HEAD'], repo), '--stage', stage], repo)
+        deliver(stage, c['exchange'])
+        os.remove(os.path.join(c['exchange'], 'bundle-release-early.bundle'))
+        first = sh(loop, tmp)
+        deliver(stage, c['exchange'])
+        then = sh(loop, tmp)
+        results.append('release before its bundle: %s' % ('waited, then clean, as sent' if 'early: waiting' in first and 'early: clean' in then
+                                                          else 'NOT as expected: ' + first[-200:] + ' / ' + then[-200:]))
         # a queue line mac.py would never write: a name with a slash, and a jobs file outside the exchange folder
         open(os.path.join(c['exchange'], 'queue-escape.tsv'), 'w').write('a/b\t%s\t../jobs.txt\n' % good)
         out = sh(loop, tmp)

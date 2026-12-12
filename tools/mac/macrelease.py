@@ -10,7 +10,8 @@ A release is a file queue-release-NAME.tsv in the exchange folder whose first li
 
 with the words separated by spaces (a tab-separated line of three fields is a command batch, macqueue.py's). COMMIT
 must be in the worker's repo: macloop.sh fetches every bundle in the exchange folder first (mac.py release writes one),
-and when worker.json names an `origin`, a missing commit is fetched from there. The worker checks the commit out
+and when worker.json names an `origin`, a missing commit is fetched from there. The files may arrive in any order, so a
+release whose commit isn't there yet stays queued ("no ref" in release-progress.tsv) and is tried again next pass. The worker checks the commit out
 detached into a fresh worktree, links the cache folder (kept across releases) into the project at `cache_link`, then
 runs release.py once per step, so each step has its own wall time, stopping at the first failure.
 
@@ -86,17 +87,23 @@ def progress(ex, row):
     os.replace(tmp, path)
 
 
+def arrived(c, commit):
+    """Is COMMIT in the worker's repo, fetched from `origin` if need be?"""
+    here = lambda: git(c, 'rev-parse', '-q', '--verify', commit + '^{commit}').returncode == 0
+    if not here() and c.get('origin'):
+        git(c, 'fetch', '-q', 'origin', commit)
+    return here()
+
+
 def worktree(c, name, commit):
     """A fresh detached worktree of COMMIT with the cache linked in, or an error string."""
     wt = os.path.join(c['base'], 'rel-' + name)
     if os.path.exists(wt):
         git(c, 'worktree', 'remove', '--force', wt)
     git(c, 'worktree', 'prune')
-    if git(c, 'rev-parse', '-q', '--verify', commit + '^{commit}').returncode and c.get('origin'):
-        git(c, 'fetch', '-q', 'origin', commit)
     r = git(c, 'worktree', 'add', '-q', '--detach', wt, commit)
     if r.returncode:
-        return None, f'no commit {commit}: {r.stderr.strip()[-200:]}'
+        return None, f'no worktree of {commit}: {r.stderr.strip()[-200:]}'
     link = os.path.join(wt, c.get('project', '.'), c.get('cache_link', '.cache'))
     os.makedirs(c['cache'], exist_ok=True)
     if not os.path.lexists(link):
@@ -212,10 +219,15 @@ def main(a):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)        # one release at a time: the agent and a hand run share it
     except BlockingIOError:
         print('macrelease: another worker holds the lock'); return 1
-    jobs = queued(c['exchange'])
+    jobs, waiting = queued(c['exchange']), 0
     for name, commit, args in jobs:
+        if not arrived(c, commit):
+            print(f'{name}: waiting, no ref {commit[:12]}')
+            progress(c['exchange'], (name, 'no ref', '-', '0s'))
+            waiting += 1
+            continue
         print(time.strftime('%H:%M ') + release(c, name, commit, args), flush=True)
-    print('releases: ' + ('%d run' % len(jobs) if jobs else 'none queued'))
+    print('releases: ' + ('%d run, %d waiting' % (len(jobs) - waiting, waiting) if jobs else 'none queued'))
     return 0
 
 
