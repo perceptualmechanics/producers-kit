@@ -29,7 +29,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lintlib  # noqa: E402
 
-COMMENT = re.compile(r"<!--.*?-->", re.S)
 HEADING_NOTE = re.compile(r"\((to be|to come|tbd|todo|draft|wip|placeholder|fill in|check|needs)\b"
                           r"|\b(TODO|TBD|FIXME|XXX|TK)\b|\?\?", re.I)
 SENT_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z*“\"])")
@@ -57,7 +56,7 @@ def load(kit):
 def lint_file(path, kit, d, allow, flags, counts):
     raw = open(path, encoding="utf-8").read()
     directives = set(d.get("directives", []))
-    for m in COMMENT.finditer(raw):
+    for m in lintlib.comments(raw):
         n = raw.count("\n", 0, m.start()) + 1
         c = m.group(0)
         dm = re.match(r"<!--\s*@(\w+)", c)

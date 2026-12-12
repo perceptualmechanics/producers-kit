@@ -18,7 +18,8 @@
 - **Every output carries a fingerprint.** The builder records each output's sha256 and its sources' sha256 in
   `stamps.json`. `tools/freshness.py` then knows whether an output is current (FRESH), behind its source (STALE) or
   changed by hand (EDITED).
-- **Comments are for editors.** An HTML comment in the master never reaches a reader. A comment of the form
+- **Comments are for editors.** An HTML comment in the master never reaches a reader (one shown
+  in a code block or a code span is text, and does). A comment of the form
   `<!-- @name ... -->` is a directive a tool reads (`@intro` marks the short layer); any other comment is a note to
   self, and `textlint` reports it so notes don't pile up.
 - **Sections for editors.** A heading listed in `writing.not_printed` ("Notes for Editors") holds working notes the

@@ -8,6 +8,7 @@ caught), in a temp folder.
    order T10 comes first and finds nothing to change.)
 2. apply.py keeps edits inside the project: one aimed at ../outside.md is a conflict, and nothing is written.
 3. export.py splits chapters only at headings a reader sees: a heading inside a comment starts no chapter.
+4. export.py takes comments out and leaves code alone: one shown in a code block or a code span is text.
 Exit 0 when every promise holds; 1 otherwise.
 """
 import json, os, shutil, subprocess, sys, tempfile
@@ -46,9 +47,17 @@ def main():
         results.append(('an edit outside the project is refused', rc == 1 and open(outside).read() == 'keep\n', out))
 
         open(os.path.join(proj, 'master.md'), 'w').write('# One\ntext\n<!--\n# Hidden\n-->\n# Two\nend\n')
-        rc, out = tool('export.py', '--project', proj, '--dest', os.path.join(tmp, 'export'))
+        def export(): return tool('export.py', '--project', proj, '--dest', os.path.join(tmp, 'export'))
+        rc, out = export()
         made = sorted(os.listdir(os.path.join(tmp, 'export', 'chapters'))) if rc == 0 else []
         results.append(('a heading in a comment starts no chapter', made == ['01-one.md', '02-two.md'], out + ' ' + repr(made)))
+
+        code = '```\n<!-- shown -->\n```\n\nWrite `<!-- @intro -->` once.'
+        open(os.path.join(proj, 'master.md'), 'w').write('# One\n' + code + '\n<!-- a note -->\n# Two\n<!-- @intro -->\nstart here\n')
+        rc, out = export()
+        book = open(os.path.join(tmp, 'export', 'book.md')).read() if rc == 0 else ''
+        intro = open(os.path.join(tmp, 'export', 'intro.md')).read() if rc == 0 else ''
+        results.append(('a comment shown in code stays, any other goes', code in book and 'a note' not in book and '# Two' in intro, book + intro))
 
         for name, ok, out in results:
             print('  %s: %s' % (name, 'as promised' if ok else 'FAILED: ' + out[-300:]))

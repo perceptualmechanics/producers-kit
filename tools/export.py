@@ -5,7 +5,7 @@
 
 Reads the master (kit.toml project.master; or export.sources, a list of files read in order as one book, for a
 manuscript kept one file a chapter) and writes into export.dest (default out/export):
-  book.md        the reader edition: the whole master with every comment taken out
+  book.md        the reader edition: the whole master with every comment taken out (one shown in code is text, and stays)
   intro.md       the short layer: the chapter marked <!-- @intro --> (one screen that gets a reader started)
   chapters/      one file a chapter (NN-slug.md), the deep layer, for anyone who wants one part
   outline.json   every heading: level, title, slug, line in the master
@@ -27,7 +27,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kitconf  # noqa: E402
 import stamplib  # noqa: E402
-from lintlib import COMMENT, blank_comments  # noqa: E402  (one reading of a comment, the lints' and the exporter's)
+from lintlib import blank_comments, comments, sub_comments  # noqa: E402  (one reading of a comment, the lints' and the exporter's)
 
 HEADING = re.compile(r'^(#{1,6})\s+(.*?)\s*#*\s*$')
 
@@ -39,7 +39,7 @@ def slug(text):
 
 def reader_edition(md):
     """The master as a reader sees it: comments out, runs of blank lines folded, no trailing spaces."""
-    text = COMMENT.sub('', md)
+    text = sub_comments(md, lambda c: '')
     lines = [l.rstrip() for l in text.split('\n')]
     text = re.sub(r'\n{3,}', '\n\n', '\n'.join(lines)).strip('\n')
     return text + '\n'
@@ -85,7 +85,7 @@ def out_book(kit, md):
 
 def out_intro(kit, md):
     for title, text in chapters(md):
-        if re.search(r'<!--\s*@intro\b', text):
+        if any(re.match(r'<!--\s*@intro\b', c.group(0)) for c in comments(text)):
             return {'intro.md': header(kit, kit.name + ', the short layer') + reader_edition(text)}
     return {}
 

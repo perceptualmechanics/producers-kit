@@ -13,6 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import kitconf  # noqa: E402
+from lintlib import sub_comments  # noqa: E402
 
 DEFAULT_FONT = {'family': 'Kit Serif', 'dir': os.path.join(HERE, 'fonts', 'eb-garamond'), 'prefix': 'eb-garamond-latin',
                 'embedded': 'Garamond'}   # a word of the face's own name, as the PDF's font list shows it
@@ -56,8 +57,8 @@ def font_faces(kit, inline_urls=True):
 
 def md_html(text):
     import markdown
-    text = re.sub(r'<!--.*?-->', '', text, flags=re.S)
-    return markdown.markdown(text, extensions=['tables', 'smarty', 'toc'])
+    text = sub_comments(text, lambda c: '')
+    return markdown.markdown(text, extensions=['tables', 'fenced_code', 'smarty', 'toc'])
 
 
 def export_dir(kit):

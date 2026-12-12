@@ -25,12 +25,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import kitconf  # noqa: E402
 
-COMMENT = re.compile(r"<!--.*?-->", re.S)
+# whichever opens first holds the other: "<!--" in a code block or a code span is text to print, not a comment
+CODE_OR_COMMENT = re.compile(r"^```.*?(?:^```|\Z)|`[^`\n]+`|(?P<comment><!--.*?-->)", re.S | re.M)
+
+
+def comments(text):
+    """Every comment, as a match."""
+    return [m for m in CODE_OR_COMMENT.finditer(text) if m.group("comment")]
+
+
+def sub_comments(text, repl):
+    """The text with each comment replaced by repl(comment), code left as it is."""
+    return CODE_OR_COMMENT.sub(lambda m: repl(m.group(0)) if m.group("comment") else m.group(0), text)
 
 
 def blank_comments(text):
     """Every comment replaced with spaces, newlines kept, so line numbers hold."""
-    return COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    return sub_comments(text, lambda c: re.sub(r"[^\n]", " ", c))
 
 
 class Line(object):
