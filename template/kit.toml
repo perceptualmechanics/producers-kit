@@ -101,7 +101,8 @@ name = "pipeline-stale-export"
 check = "pipeline"
 before = ["{py} {tools}/export.py"]
 file = "master.md"
-append = "\nA sentence added after the build.\n"
+old = "The deep layer starts here."
+new = "The deep layer starts here, changed after the build."
 expect = "STALE"
 
 [selftest.exempt]
