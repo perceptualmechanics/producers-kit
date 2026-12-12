@@ -22,6 +22,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 
 sys.dont_write_bytecode = True
@@ -31,6 +32,7 @@ import kitconf  # noqa: E402
 import stamplib  # noqa: E402
 
 LOUD = re.compile(r'\b(FAIL|FAILED|STALE|ERROR|EDITED|ORPHAN|MISSING|MISSED)\b')
+STAMPING = threading.Lock()     # a stamp reads the whole stamps file and writes it back: two at once lose one
 
 
 def run(kit, chk, srcs):
@@ -43,7 +45,8 @@ def run(kit, chk, srcs):
     except OSError as ex:
         out, ok = ['ERROR: could not start: %s' % ex], False
     if ok and srcs:
-        stamplib.record_check(chk['name'], srcs)
+        with STAMPING:
+            stamplib.record_check(chk['name'], srcs)
     return ('clean' if ok else ('FAIL' if gating else 'report')), out, time.time() - t
 
 

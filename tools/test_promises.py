@@ -12,6 +12,7 @@ caught), in a temp folder.
 5. export.py leaves out a section writing.not_printed names, and the outline still gives lines in the master.
 6. stalelint reads "(see above)" as prose and "twenty-six" as 26, and flags a pointer to a section that isn't printed.
 7. ledger/verify.py reads an entry added by hand with no status or count: --dry says what would change.
+8. qa.py --stamp records every clean check, however many finish at once.
 Exit 0 when every promise holds; 1 otherwise.
 """
 import json, os, shutil, subprocess, sys, tempfile
@@ -84,6 +85,13 @@ def main():
         open(os.path.join(proj, 'ledger', 'ledger.md'), 'w').close()
         rc, out = tool(os.path.join('ledger', 'verify.py'), '--dry', '--project', proj)
         results.append(('a ledger entry added by hand is read', rc == 0 and 'open -> fixed' in out, out))
+
+        names = ['c%d' % i for i in range(8)]
+        with open(os.path.join(proj, 'kit.toml'), 'a') as f:
+            f.writelines('[[qa.checks]]\nname = "%s"\nrun = "true"\nstamp = ["master.md"]\n' % n for n in names)
+        rc, out = tool('qa.py', '--stamp', '--project', proj)
+        got = sorted(json.load(open(os.path.join(proj, 'stamps.json')))) if rc == 0 else []
+        results.append(('every check stamped at once is recorded', got == ['check:' + n for n in names], out + repr(got)))
 
         for name, ok, out in results:
             print('  %s: %s' % (name, 'as promised' if ok else 'FAILED: ' + out[-300:]))
