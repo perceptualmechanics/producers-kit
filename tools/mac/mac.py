@@ -23,7 +23,8 @@ it). How the files reach the Mac is yours: a synced folder, a file bridge, a USB
 
 A send is recorded at once but counts only once its batch comes back (fetch), so a bundle that never reached the Mac is
 never assumed: the next send carries those commits again. --full ignores the record. The record is
-.kit/mac-known-refs.txt in the repository (untracked): SHA<TAB>NAME<TAB>have|sent<TAB>date<TAB>jobs file.
+.kit/mac-known-refs.txt in the repository, untracked and one for all its worktrees (in its git folder, when that isn't a
+.git inside it): SHA<TAB>NAME<TAB>have|sent<TAB>date<TAB>jobs file.
 """
 import json, os, re, shutil, subprocess, sys, tarfile, time
 
@@ -45,7 +46,9 @@ def top():
 
 def known_file():
     common = os.path.abspath(git('rev-parse', '--git-common-dir'))
-    return os.path.join(os.path.dirname(common), '.kit', 'mac-known-refs.txt')
+    # beside .git; but a git folder kept elsewhere (a .git file points to it) may have other repositories' beside it
+    home = os.path.dirname(common) if os.path.basename(common) == '.git' else common
+    return os.path.join(home, '.kit', 'mac-known-refs.txt')
 
 
 def record():

@@ -12,7 +12,8 @@ base and cache folders, worker.json) exactly as install.sh would, and then, thro
   3. mac.py run: one command at one commit, through the queue (macqueue.py, macrun.py); its output must come back.
   4. a queue line mac.py would never write (a name that isn't one file name, a jobs file outside the exchange folder):
      the queue must refuse it and make no worktree.
-Exit 0 when all four come back as sent; 1 otherwise. Nothing outside the temp folder is touched.
+  5. the record of what was sent: two repositories whose git folders sit side by side must each keep their own.
+Exit 0 when every one comes back as sent; 1 otherwise. Nothing outside the temp folder is touched.
 """
 import glob, json, os, shutil, subprocess, sys, tempfile
 
@@ -116,6 +117,13 @@ def main():
         out = sh(loop, tmp)
         made = os.path.exists(os.path.join(c['base'], 'wt-a'))
         results.append('unsafe queue line: %s' % ('refused, as sent' if 'REFUSED' in out and not made else 'NOT refused: ' + out[-200:]))
+        kept = []
+        os.makedirs(os.path.join(tmp, 'gits'))
+        for x in ('one', 'two'):
+            os.makedirs(os.path.join(tmp, x))
+            sh(['git', 'init', '-q', '--separate-git-dir', os.path.join(tmp, 'gits', x), os.path.join(tmp, x)], tmp)
+            kept.append(sh(mac + ['known'], os.path.join(tmp, x)).split(':')[0])
+        results.append('two repositories: %s' % ('a record each, as sent' if kept[0] != kept[1] else 'ONE record: ' + kept[0]))
         for r in results:
             print('  ' + r)
         bad_n = sum('as sent' not in r for r in results)
