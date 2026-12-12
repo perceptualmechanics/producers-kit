@@ -14,9 +14,10 @@ base and cache folders, worker.json) exactly as install.sh would, and then, thro
      the queue must refuse it and make no worktree.
   5. the record of what was sent: two repositories whose git folders sit side by side must each keep their own.
   6. a release whose queue file arrives before its bundle: it must wait, and come back clean once the bundle is there.
+  7. two passes of the queue at once (the agent and a hand run): the job must run once.
 Exit 0 when every one comes back as sent; 1 otherwise. Nothing outside the temp folder is touched.
 """
-import glob, json, os, shutil, subprocess, sys, tempfile
+import glob, json, os, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
@@ -113,6 +114,17 @@ def main():
             results.append('run hello: %s' % ('as sent' if 'ran at the commit' in txt and '--rc 0--' in txt else 'NOT as expected: ' + txt[-200:]))
         else:
             results.append('run hello: nothing came back')
+        stage, ran = os.path.join(tmp, 'stage-once'), os.path.join(tmp, 'ran.txt')
+        sh(mac + ['run', 'once', '--ref', good, '--stage', stage, '--', 'bash', '-c', 'echo x >> %s; sleep 2' % ran], repo)
+        deliver(stage, c['exchange'])
+        queue = [sys.executable, os.path.join(c['base'], 'macqueue.py')]
+        first = subprocess.Popen(queue, stdout=subprocess.DEVNULL)
+        while not os.path.exists(ran) and first.poll() is None:
+            time.sleep(.05)
+        sh(queue, tmp, check=False)
+        first.wait()
+        n = len(open(ran).readlines()) if os.path.exists(ran) else 0
+        results.append('two passes at once: %s' % ('one run, as sent' if n == 1 else 'the job ran %d times' % n))
         open(os.path.join(repo, 'proj', 'kit.toml'), 'w').write(KIT % 0)
         sh(['git', 'commit', '-q', '-am', 'a later release'], repo)
         stage = os.path.join(tmp, 'stage-early')

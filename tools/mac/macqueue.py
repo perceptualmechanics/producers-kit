@@ -8,7 +8,7 @@ commit already fetched into the worker's repo (macloop.sh fetches every bundle i
 file (macrun.py's format) in the exchange folder. Each batch gets a worktree, wt-NAME, at COMMIT, runs its jobs from
 the worktree's project folder, and writes its outputs to out-NAME/ (both under the worker's base folder). When a
 batch has no job left, its outputs are packed as macrun-NAME.tgz in the exchange folder and the batch is marked done.
-Each call works for at most BUDGET seconds.
+Each call works for at most BUDGET seconds, and only one works at a time.
 
     python3 macqueue.py [--conf worker.json] [--budget 140] [-j 4]
     python3 macqueue.py [--conf worker.json] --status NOTE     only rewrite progress.tsv, with NOTE
@@ -18,7 +18,7 @@ done, stuck, no ref), done, total, jobs a minute (over its last 200 outputs), th
 
 The settings are worker.json beside this file (install.sh writes it from kit.toml [mac]).
 """
-import glob, json, os, subprocess, sys, tarfile, time
+import fcntl, glob, json, os, subprocess, sys, tarfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -91,6 +91,11 @@ def main(a):
     if '--status' in a:
         progress(c, lines, {}, a[a.index('--status') + 1]); pending = [n for n, _, _ in lines if not done(n)]
         print('queue: ' + (', '.join(pending) + ' pending' if pending else 'empty')); return 0
+    lock = open(os.path.join(base, 'queue.lock'), 'w')
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)        # two passes at once would each run the same jobs
+    except BlockingIOError:
+        print('macqueue: another worker holds the lock'); return 1
     budget = float(a[a.index('--budget') + 1]) if '--budget' in a else 140.0
     j = int(a[a.index('-j') + 1]) if '-j' in a else 4
     # Share the Mac with your own work: at most the exchange folder's mac-jobs.txt workers (default: worker.json "jobs"),
