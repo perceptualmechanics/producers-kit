@@ -101,9 +101,13 @@ class Kit(object):
         return self.path(self.get('project.out', 'out'))
 
     def globbed(self, patterns):
+        """The files kit.toml names as something to read, in order. A pattern that matches none is an error: a check
+        given nothing to read would come back clean."""
         out = []
         for p in patterns or []:
             hits = sorted(glob.glob(self.path(p))) if any(c in p for c in '*?[') else [self.path(p)]
+            if not hits:
+                sys.exit('kit: %s in kit.toml matches no file' % p)
             out += [h for h in hits if h not in out]
         return out
 

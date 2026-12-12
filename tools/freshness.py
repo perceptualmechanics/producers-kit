@@ -33,6 +33,7 @@ Exit 0 when nothing fails; 1 otherwise.
 """
 import contextlib
 import fnmatch
+import glob
 import io
 import json
 import os
@@ -131,7 +132,7 @@ def kind_stamps(ctx, fam):
         seen.add(k)
         state, detail = stamplib.check(k, st, ctx.root)
         rows.append((name, k, state, detail))
-    for p in ctx.kit.globbed([fam['files']] if fam.get('files') else []):
+    for p in sorted(glob.glob(ctx.kit.path(fam['files']))) if fam.get('files') else []:     # none yet built is no error
         k = stamplib.rel(p, ctx.root)
         if k not in seen:
             rows.append((name, k, 'UNSTAMPED', 'on disk with no stamp: nothing records what it was built from'))

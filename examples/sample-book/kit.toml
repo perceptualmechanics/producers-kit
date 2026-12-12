@@ -198,6 +198,14 @@ new = "Avoid exotic low corners"
 expect = 'wordlint\s+FAIL'
 
 [[selftest.plants]]
+name = "gate-no-texts"
+check = "gate"
+file = "kit.toml"
+old = "t\u0065xts = [\"book.md\"]"
+new = "texts = [\"chapters/*.md\"]"
+expect = 'chapters/\*\.md in kit\.toml matches no file'
+
+[[selftest.plants]]
 name = "freshness-stale"
 check = "freshness"
 run = "{py} {tools}/freshness.py --only export"

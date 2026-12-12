@@ -18,7 +18,6 @@ MISSING or MISSED, wherever it sits, then the last 40 lines. So a failure explai
 the Mac worker, whose log keeps only this. Exit 0 only when every gating check is clean.
 """
 import concurrent.futures
-import glob
 import os
 import re
 import subprocess
@@ -34,7 +33,7 @@ import stamplib  # noqa: E402
 LOUD = re.compile(r'\b(FAIL|FAILED|STALE|ERROR|EDITED|ORPHAN|MISSING|MISSED)\b')
 
 
-def run(kit, chk, stamp):
+def run(kit, chk, srcs):
     """One check: (state, its output lines, seconds)."""
     t = time.time()
     gating = chk.get('gating', True)
@@ -43,10 +42,7 @@ def run(kit, chk, stamp):
         out, ok = (r.stdout + r.stderr).strip().splitlines(), r.returncode == 0
     except OSError as ex:
         out, ok = ['ERROR: could not start: %s' % ex], False
-    if ok and stamp and chk.get('stamp'):
-        srcs = []
-        for g in chk['stamp']:
-            srcs += sorted(glob.glob(kit.path(g)))
+    if ok and srcs:
         stamplib.record_check(chk['name'], srcs)
     return ('clean' if ok else ('FAIL' if gating else 'report')), out, time.time() - t
 
@@ -73,7 +69,8 @@ def main(argv):
             if c['name'] in skip:
                 continue
             first = futures.get(c.get('after'))
-            futures[c['name']] = pool.submit(run_after, first, (kit, c, '--stamp' in argv))
+            srcs = kit.globbed(c.get('stamp')) if '--stamp' in argv else []
+            futures[c['name']] = pool.submit(run_after, first, (kit, c, srcs))
     rows, bad = [], False
     for c in checks:
         name = c['name']
