@@ -247,6 +247,15 @@ new = 'House style, no slang'
 expect = 'check:gate'
 
 [[selftest.plants]]
+name = "freshness-damaged-stamps"
+check = "freshness"
+run = "{py} {tools}/freshness.py --only export"
+before = ["{py} {tools}/export.py"]
+file = "stamps.json"
+write = "<<<<<<< HEAD\n{}\n"
+expect = 'stamps\s+ERROR'
+
+[[selftest.plants]]
 name = "freshness-behind"
 check = "freshness"
 run = "{py} {tools}/freshness.py --only mirror"

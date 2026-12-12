@@ -77,11 +77,16 @@ def path_of(key, r=None):
 
 
 def load(path=None):
-    try:
-        with open(path or stamps_path(), encoding='utf-8') as f:
-            return json.load(f)
-    except (OSError, ValueError):
+    """The stamps, {} before anything is stamped. A file that is there and can't be read raises ValueError: read as
+    empty it would pass every output as merely unstamped, and the next stamp would overwrite the rest."""
+    path = path or stamps_path()
+    if not os.path.exists(path):
         return {}
+    with open(path, encoding='utf-8') as f:
+        data = json.load(f)
+    if not isinstance(data, dict):
+        raise ValueError('not a table of stamps')
+    return data
 
 
 def _now():

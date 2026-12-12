@@ -25,7 +25,7 @@ What the states mean, and which stop a release:
   EDITED     changed by hand after it was built: fold the edit into the master, then rebuild          (fails)
   MISSING    expected and not on disk                                                                  (fails)
   ORPHAN     on disk where outputs live, and nothing builds it: retire it, or make a build write it   (fails)
-  ERROR      the check itself could not run                                                            (fails)
+  ERROR      the check itself could not run, or the stamps file is damaged                             (fails)
   BEHIND     a remote copy lags the local file: a release step not yet taken (reported; never fails)
   UNSTAMPED  no fingerprint to judge by (reported)
 
@@ -194,7 +194,11 @@ NEEDS = {'rebuild': ('command', 'outputs')}
 
 
 def run(kit, opts):
-    ctx = Ctx(kit, opts)
+    try:
+        ctx = Ctx(kit, opts)
+    except ValueError as ex:
+        return [('stamps', os.path.basename(opts.get('--stamps') or stamplib.stamps_path(kit.root)), 'ERROR',
+                 'damaged, so nothing can be judged: restore it, or delete it and release again (%s)' % ex)]
     fams = kit.get('freshness.families', [])
     names = [f['name'] for f in fams]
     only = opts.get('--only')

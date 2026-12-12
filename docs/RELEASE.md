@@ -34,7 +34,7 @@ last passed.
 | EDITED | changed by hand after it was built: fold the edit into the master, rebuild | yes |
 | MISSING | expected and not on disk | yes |
 | ORPHAN | on disk where outputs live, and nothing builds it | yes |
-| ERROR | the check itself could not run | yes |
+| ERROR | the check itself could not run, or `stamps.json` is damaged | yes |
 | BEHIND | a copy off this machine lags the local file: a release step not yet taken | no |
 | UNSTAMPED | no fingerprint to judge by | no |
 
