@@ -18,7 +18,7 @@ source, so freshness.py can tell an output that is behind the master (STALE) fro
 they stay, and freshness reports them as ORPHAN.
 
 This is a skeleton: add an output by adding a function that returns {relative path: text} to OUTPUTS. Keep every
-rule about the text in the master and the lists, not here (README, lesson 2).
+rule about the text in the master and the lists, not here (README, principle 2).
 """
 import json
 import os

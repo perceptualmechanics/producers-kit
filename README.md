@@ -2,7 +2,7 @@
 
 A starter template that gives a writing project the machinery of a well-run one on day one: a single source of
 truth, a release pipeline, fingerprints that say when an output is out of date, checks that prove they work, a way to
-run heavy work on your own Mac, a workflow for AI agents, a ledger of every finding, and writing checks that read
+send heavy work to your own Mac (optional), a workflow for AI agents, a ledger of every finding, and writing checks that read
 your text against your own rules.
 
 ## Quick start
@@ -43,9 +43,14 @@ These are built into the defaults, not just written here.
    to normal practice.
 6. **Fine-tuning comes from real use and real people,** not from the model. The lists start short and grow from
    reviews.
-7. **Heavy work runs on your own machine; the cloud orchestrates.** The Mac worker is the way.
+7. **Heavy work runs on your own machine.** The simplest way is to run the builder (a person, or an agent such as
+   Claude Code) on that machine directly. The Mac worker is an optional alternative, for when the work must be sent from
+   the cloud.
 8. **Two layers for everything.** A friendly, shallow introduction gets people in; deep dives are there when they are
    ready. This README, the templates and the sample book's outputs all have that shape.
+9. **Remove the cause before adding a guard.** When a mistake keeps coming back, walk back through what already exists
+   and delete, merge or read from the source first. A new check is the exception, and says why
+   ([docs/AGENTS.md](docs/AGENTS.md)).
 
 ## What each part does
 
@@ -55,10 +60,10 @@ These are built into the defaults, not just written here.
 | Release pipeline | The steps in `kit.toml`, run in order, stopping at the first failure; the whole check in one table | `tools/release.py`, `qa.py`, `pipeline.py`, `configcheck.py` | [docs/RELEASE.md](docs/RELEASE.md) |
 | Fingerprints and freshness | Every output stamped with its sources' hashes; FRESH, STALE, EDITED, ORPHAN, BEHIND | `tools/stamplib.py`, `freshness.py`, `mirror.py` | [docs/RELEASE.md](docs/RELEASE.md) |
 | Checks that check themselves | Each check is run on a clean copy and on a copy with one planted mistake; a check with no proof fails | `tools/selftest/selftest.py` | [docs/RELEASE.md](docs/RELEASE.md) |
-| Mac worker | Releases and command batches on your Mac, sent as git bundles, returned with a sha256 manifest. It runs whatever lands in its exchange folder, so keep that folder private to you | `tools/mac/` | [docs/MAC-WORKER.md](docs/MAC-WORKER.md) |
+| Mac worker (optional) | Releases and command batches on your Mac, sent as git bundles, returned with a sha256 manifest. It runs whatever lands in its exchange folder, so keep that folder private to you | `tools/mac/` | [docs/MAC-WORKER.md](docs/MAC-WORKER.md) |
 | Agent workflow | Briefs and hand-backs in two layers; edits as exact data, merged all or none; who decides, writes and builds | `template/agents/`, `tools/apply.py` | [docs/AGENTS.md](docs/AGENTS.md) |
 | Findings ledger | Every finding once; statuses from searches; a new review sorted into NEW and REPEAT | `tools/ledger/` | [docs/AGENTS.md](docs/AGENTS.md) |
-| Writing checks | Six report-only lints against your own lists; a term finder | `tools/*lint.py`, `gate.py`, `termfind.py` | [docs/WRITING-CHECKS.md](docs/WRITING-CHECKS.md) |
+| Writing checks | Six lints against your own lists, report-only by default; a term finder | `tools/*lint.py`, `gate.py`, `termfind.py` | [docs/WRITING-CHECKS.md](docs/WRITING-CHECKS.md) |
 | Publishing (optional) | The reader edition to a themed, hyphenated PDF and a two-layer static site | `tools/publish/` | below |
 
 ## The sample book
@@ -84,7 +89,7 @@ All take `--project DIR` (or run them from inside the project folder).
 | `tools/termfind.py` | propose terms; find names spelled two ways |
 | `tools/apply.py EDITS_DIR [--dry]` | merge agents' edits, all or none |
 | `tools/ledger/verify.py [--write]`, `check_repeats.py REVIEW` | the ledger |
-| `tools/mac/mac.py release / run / fetch` | the Mac worker |
+| `tools/mac/mac.py release / run / fetch` | the Mac worker (optional) |
 | `tools/publish/pdf.py`, `site.py` | the publishing kit |
 
 ## Requirements

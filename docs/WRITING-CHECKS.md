@@ -1,6 +1,6 @@
 # The writing checks
 
-**In one line:** six report-only lints read the text against the project's own lists; `gate.py` runs them all.
+**In one line:** six lints, report-only by default, read the text against the project's own lists; `gate.py` runs them all.
 
 None of them rewrites a word. Each prints `file:line: [RULE] message`, an excerpt and a hint, and exits 1 when it has
 anything to say. The rules are yours: the kit ships the engines and short sample lists, and every rule lives in
@@ -39,7 +39,7 @@ A sentence that is right but trips a rule goes in `lists/allow.json` under the l
 
 ## When a check fires on something right
 
-Ask first whether the check is wrong (lesson 3). Widen an `except` or `not_line`, narrow the pattern, or add an allow
+Ask first whether the check is wrong (the README's principle 3). Widen an `except` or `not_line`, narrow the pattern, or add an allow
 line, and keep the plant that proves the rule still catches what it was written for.
 
 ## How this compares to normal practice

@@ -43,7 +43,7 @@ edits all or none and logs any conflict, so a stale `old` costs a re-key, never 
 
 - `python3 tools/gate.py` (the writing checks) on a copy with your edits applied: `python3 tools/apply.py edits --dry`.
 - A check that flags something you believe is right: say so in the hand-back. Don't add an allow line yourself.
-  When a check's verdict moves, the first question is whether the check is wrong (README, lesson 3).
+  When a check's verdict moves, the first question is whether the check is wrong (README, principle 3).
 
 ### If you find something outside the task
 

@@ -1,4 +1,7 @@
-# The Mac worker
+# The Mac worker (optional)
+
+Most projects don't need this. If the builder can work on the Mac directly, do that (the README's principle 7). Use the
+worker when the work has to be sent there from the cloud or another machine.
 
 **In one line:** your own Mac runs the heavy work (releases, long batches) while the cloud, or any other machine,
 orchestrates: it sends a commit and a request, the Mac runs it and sends back a log, a manifest and the changed files.

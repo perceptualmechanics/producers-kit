@@ -10,7 +10,7 @@ all three.
 
 | Job | Owns | Doesn't |
 |---|---|---|
-| **Decides** (a person) | what the work is, the big creative calls, and every yes to publish | |
+| **Decides** (a person) | what the work is, the big creative calls, and every yes to publish | build, or check their own call alone |
 | **Writes and reviews** | the words, the briefs before a job, an independent look after it | run builds or publish |
 | **Builds** | applying edits, running the checks, the releases, the tools | reword the text, or decide for the others |
 
