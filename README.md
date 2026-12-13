@@ -23,6 +23,9 @@ after a change the release stops at step 2, because it won't send out a PDF that
 **Start your own project:** copy `template/` and `tools/` into a new repository, set `[project] name` in `kit.toml`,
 write in `master.md`, and run `python3 tools/release.py`.
 
+Your copy's `PROCESS.md` is your project's own manual. It says what is different about your project and leaves the method
+to the docs here, so there is one copy of each. An improvement any project could use belongs here first.
+
 That is all you need to begin. Everything below is reference, for when you want it.
 
 ---
@@ -53,7 +56,7 @@ These are built into the defaults, not just written here.
 | Fingerprints and freshness | Every output stamped with its sources' hashes; FRESH, STALE, EDITED, ORPHAN, BEHIND | `tools/stamplib.py`, `freshness.py`, `mirror.py` | [docs/RELEASE.md](docs/RELEASE.md) |
 | Checks that check themselves | Each check is run on a clean copy and on a copy with one planted mistake; a check with no proof fails | `tools/selftest/selftest.py` | [docs/RELEASE.md](docs/RELEASE.md) |
 | Mac worker | Releases and command batches on your Mac, sent as git bundles, returned with a sha256 manifest. It runs whatever lands in its exchange folder, so keep that folder private to you | `tools/mac/` | [docs/MAC-WORKER.md](docs/MAC-WORKER.md) |
-| Agent workflow | Briefs and hand-backs in two layers; edits as exact data, merged all or none | `template/agents/`, `tools/apply.py` | [docs/AGENTS.md](docs/AGENTS.md) |
+| Agent workflow | Briefs and hand-backs in two layers; edits as exact data, merged all or none; who decides, writes and builds | `template/agents/`, `tools/apply.py` | [docs/AGENTS.md](docs/AGENTS.md) |
 | Findings ledger | Every finding once; statuses from searches; a new review sorted into NEW and REPEAT | `tools/ledger/` | [docs/AGENTS.md](docs/AGENTS.md) |
 | Writing checks | Six report-only lints against your own lists; a term finder | `tools/*lint.py`, `gate.py`, `termfind.py` | [docs/WRITING-CHECKS.md](docs/WRITING-CHECKS.md) |
 | Publishing (optional) | The reader edition to a themed, hyphenated PDF and a two-layer static site | `tools/publish/` | below |
@@ -80,7 +83,7 @@ All take `--project DIR` (or run them from inside the project folder).
 | `tools/export.py [--clean]` | build the text outputs |
 | `tools/termfind.py` | propose terms; find names spelled two ways |
 | `tools/apply.py EDITS_DIR [--dry]` | merge agents' edits, all or none |
-| `tools/ledger/verify.py [--dry]`, `check_repeats.py REVIEW` | the ledger |
+| `tools/ledger/verify.py [--write]`, `check_repeats.py REVIEW` | the ledger |
 | `tools/mac/mac.py release / run / fetch` | the Mac worker |
 | `tools/publish/pdf.py`, `site.py` | the publishing kit |
 

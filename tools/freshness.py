@@ -16,7 +16,7 @@ The output families are declared in kit.toml, one [[freshness.families]] table e
            last sent off this machine (mirror.py). A copy older than the file, or never sent, is BEHIND.
   check    every check:<name> stamp (qa.py --stamp): the sources the check was last clean on are unchanged
            (else STALE: the check has not seen the text as it is now)
-  ledger   the findings ledger (kit.toml [ledger] dir): verify.py --dry has no status change pending, and ledger.md is
+  ledger   the findings ledger (kit.toml [ledger] dir): verify.py has no status change pending, and ledger.md is
            not older than ledger.json
 
 What the states mean, and which stop a release:
@@ -37,6 +37,7 @@ import glob
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -176,15 +177,16 @@ def kind_ledger(ctx, fam):
     js = os.path.join(led, 'ledger.json')
     if not os.path.exists(js):
         return [(name, os.path.relpath(js, ctx.root), 'MISSING', 'no ledger')]
-    r = subprocess.run([sys.executable, os.path.join(HERE, 'ledger', 'verify.py'), '--dry'], cwd=ctx.root,
+    r = subprocess.run([sys.executable, os.path.join(HERE, 'ledger', 'verify.py')], cwd=ctx.root,
                        env=ctx.kit.env(), capture_output=True, text=True)
     out = r.stdout.splitlines()
     pend = [l for l in out if l.startswith('status ')]
-    rows = [(name, 'ledger.json statuses', 'STALE' if pend else 'FRESH' if r.returncode == 0 else 'ERROR',
-             ('%d status change(s) pending: run verify.py' % len(pend)) if pend else ((r.stdout + r.stderr).strip().splitlines() or ['?'])[-1][:120])]
+    ran = r.returncode in (0, 1) and any(re.match(r'\d+ entries: ', l) for l in out)   # 1 is verify's finding, or a crash, which prints no count
+    rows = [(name, 'ledger.json statuses', 'STALE' if pend else 'FRESH' if ran else 'ERROR',
+             ('%d status change(s) pending: read them, then run verify.py --write' % len(pend)) if pend else ((r.stdout + r.stderr).strip().splitlines() or ['?'])[-1][:120])]
     if MD_STALE in out:
         rows.append((name, 'ledger.md', 'STALE', MD_STALE))
-    elif r.returncode == 0:
+    elif ran:
         rows.append((name, 'ledger.md', 'FRESH', 'reads as ledger.json writes it'))
     return rows
 

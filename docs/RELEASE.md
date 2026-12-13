@@ -17,6 +17,20 @@ commands and, optionally, a `hand` note (something a person does, printed and ne
 
 `release.py --dry` prints the commands, `--from N` resumes, `--count` says how many steps there are.
 
+### When a step fails
+
+The release stops there. What to do depends on whether anything has left the machine yet.
+
+| It stopped | Do |
+|---|---|
+| **before the mirror step, on the text or a tool** | Nothing is public. Fix the cause in the source, not in an output, and run the release again from step 1. |
+| **before the mirror step, on something outside the project** (no network, a full disk, a missing library) | Put that right, then `release.py --from N`, with the number of the step that stopped. |
+| **at the mirror step** | Run it again: it sends only what the far side lacks. `mirror.py --check` says what the far side still lacks. |
+| **after something is public** | Go forward. Don't move a published tag or quietly replace a file: make the fix the next release. |
+
+Build a release from a clean checkout of one commit, not from a folder with edits in progress, so that what went out can
+be built again. The last step is a look at the far side: the release isn't done until what readers get is what was built.
+
 ## qa.py
 
 Runs every `[[qa.checks]]` at once, each in its own process, and prints one table with each check's time. A failing

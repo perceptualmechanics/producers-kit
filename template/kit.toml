@@ -60,7 +60,7 @@ after = "gate"
 
 [[qa.checks]]
 name = "ledger"
-run = "{py} {tools}/ledger/verify.py --dry"
+run = "{py} {tools}/ledger/verify.py"
 gating = false
 
 # ---- pipeline: run in order

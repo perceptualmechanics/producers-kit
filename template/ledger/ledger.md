@@ -1,6 +1,6 @@
 # My Project: findings ledger
 
-One entry per distinct finding, merged across 0 reviews. The data is `ledger.json`; this page is written by `verify.py` and is overwritten on every run.
+One entry per distinct finding, merged across 0 reviews. The data is `ledger.json`; this page is written by `verify.py --write`, which overwrites it.
 
 **Text checked:** `master.md` (master).
 

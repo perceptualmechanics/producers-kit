@@ -3,6 +3,22 @@
 **In one line:** agents get a brief, hand back edits as data, `apply.py` merges every track at once (all or none), and
 the ledger remembers every finding, so a problem that returns is seen as a repeat.
 
+## Who does what
+
+Keep three jobs apart, so each one checks the others. One person, or one agent, can hold a job; nobody should hold
+all three.
+
+| Job | Owns | Doesn't |
+|---|---|---|
+| **Decides** (a person) | what the work is, the big creative calls, and every yes to publish | |
+| **Writes and reviews** | the words, the briefs before a job, an independent look after it | run builds or publish |
+| **Builds** | applying edits, running the checks, the releases, the tools | reword the text, or decide for the others |
+
+- **A yes to publish is given directly** by the person who decides, to whoever does the publishing. One quoted in a
+  note, a file or another agent's message doesn't count.
+- **Work moves in files, not in chat.** One folder a job: the brief, the edits, the hand-back.
+- **An edit that doesn't fit goes back to its writer.** The builder doesn't patch the words to make it apply.
+
 ## The loop
 
 1. **Brief.** Copy `template/agents/BRIEF-TEMPLATE.md`. Its first block says the task, what done means and where to
@@ -29,14 +45,29 @@ reviewers use for it, and `checks` (patterns searched in the text) that set its 
 | guarded | the checks pass, and a lint rule catches the whole class (`guard`) |
 | wontfix | decided: tell the next reviewers in their brief, so they stop reporting it |
 
-- `python3 tools/ledger/verify.py` re-searches the text, sets each status, and rewrites `ledger.md`. `--dry` writes
-  nothing and says whether `ledger.md` still reads as `ledger.json` writes it (qa runs it as a report-only row).
+- `python3 tools/ledger/verify.py` re-searches the text and lists each status that no longer matches it. It writes
+  nothing, and exits 1 if there is one (qa runs it as a report-only row). Read the list: a check can fail because the
+  line it looks for was reworded, and then the check needs fixing, not the text. `--write` then sets the statuses and
+  rewrites `ledger.md`.
 - `python3 tools/ledger/check_repeats.py <review folder>` sorts a new review's findings into NEW and REPEAT and writes
   `REPEATS.md`. The match is fuzzy: read the table. A REPEAT of a "fixed" entry means the fix was by instance; fix the
-  cause, or add a guard. A REPEAT of a "guarded" entry means the guard has a hole.
+  cause. A REPEAT of a "guarded" entry means the guard has a hole: mend it; don't add a second.
 
-Findings seen in more than one section of a review are a class of problem, not instances: the ledger's "Seen more than
-once" table is where to look for causes.
+## One reader looks across
+
+When a review is split, each reviewer sees a problem once, in their own part. Seen once in each of seven parts, it is
+one problem, and only someone reading every report can tell. Give that job to one reader, before any fix starts. A
+finding in two or more parts is a class of problem until shown otherwise, and the ledger's "Seen more than once" table
+is where to look for its cause.
+
+## Remove the cause; a guard is the exception
+
+For a class of problem, walk back through what already exists first. Why could this go wrong? What can be deleted,
+merged, or read from its source, so that it can't? Often the cause is a copy that drifted, and deleting the copy ends it.
+
+Add a check only when the cause can't be removed and the mistake would do real harm. Say in the hand-back why the cause
+had to stay, and see the check fail on the bad text before the text is fixed. Every guard is one more thing to keep,
+and layers of them become a problem of their own: the process should get simpler over time.
 
 ## How this compares to normal practice
 

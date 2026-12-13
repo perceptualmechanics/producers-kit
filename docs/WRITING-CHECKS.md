@@ -26,8 +26,11 @@ names spelled more than one way, for a person to accept into `terms.json`.
 
 A rule that is right for one book is wrong for another. A historical setting may flag a modern phrase as an
 anachronism; the same rule in a present-day novel would flag correct text. So the kit ships no rule you have to
-argue with: start with empty lists, add a rule when a review finds a problem, and add its self-test plant in the
-same pass.
+argue with: start with empty lists, and add a rule only when a mistake keeps coming back and its cause can't be
+removed ([AGENTS.md](AGENTS.md)). Add its self-test plant in the same pass.
+
+Decide for each check whether it blocks or only reports. Block when wrong text would break something for a reader;
+report when it is a matter of style, which is fixed by reading, not by counts.
 
 ## Exceptions
 

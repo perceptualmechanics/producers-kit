@@ -27,6 +27,18 @@
 - **Two layers.** Mark one chapter `<!-- @intro -->`: one screen that gets a reader started. The rest of the book is the
   deep layer, one chapter at a time. The exporter and the site keep that shape.
 
+## Text that can't be built
+
+Some text downstream has to be written by hand: a one-line summary of a chapter, a short card for a long rule. It goes
+stale in silence when its source changes. Tie it to its source:
+
+1. When a person checks the summary against the source, record the source's text beside it, or that text's sha256.
+2. A check compares the record with the source as it is now, and fails when they differ.
+3. A person reads the summary again, fixes it if it needs it, and records the new text.
+
+Recording without reading defeats it. The kit has no tool for this: what counts as "the source" of a summary differs too
+much between projects. Build the summary from the source instead wherever you can.
+
 ## What goes where
 
 | You want to | Change | Then |

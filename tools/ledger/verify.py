@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""verify.py: re-check every ledger entry against the current text, then rewrite ledger.json and ledger.md.
+"""verify.py: re-check every ledger entry against the current text.
 
-    python3 tools/ledger/verify.py [--project DIR]          check, update statuses, rewrite ledger.md
-    python3 tools/ledger/verify.py [--project DIR] --dry    check and print what would change; write nothing
+    python3 tools/ledger/verify.py [--project DIR]            check and report; write nothing
+    python3 tools/ledger/verify.py [--project DIR] --write    also set the statuses and rewrite ledger.json and ledger.md
+
+Exit 1 on a warning and, without --write, on a status that no longer matches the text or a ledger.md that is behind.
+Read each status change before --write: a check can fail because the line it looks for was reworded, and then the check
+is what needs fixing.
 
 The ledger is kit.toml's [ledger] dir (default ledger/). Every finding from every review is recorded once, with the
 reviews it was seen in, whether it is still in the text, and what guards it. A finding that comes back is a REPEAT:
@@ -33,8 +37,8 @@ sys.path.insert(0, os.path.dirname(HERE))
 import kitconf  # noqa: E402
 
 STATUSES = ['open', 'fixed', 'guarded', 'wontfix']
-# what --dry prints when ledger.md is not what ledger.json writes (freshness.py reads it)
-MD_STALE = 'ledger.md does not match ledger.json: run verify.py'
+# what a check prints when ledger.md is not what ledger.json writes (freshness.py reads it)
+MD_STALE = 'ledger.md does not match ledger.json: run verify.py --write'
 CATEGORIES = ['terms', 'repetition', 'voice', 'leftovers', 'rules', 'numbers', 'facts', 'perspective', 'structure', 'process']
 
 
@@ -106,7 +110,7 @@ def md_text(kit, data, cats):
     w('# %s: findings ledger' % kit.name)
     w('')
     w('One entry per distinct finding, merged across %d reviews%s. The data is `ledger.json`; this page is written by '
-      '`verify.py` and is overwritten on every run.' % (len(reads), ' (%s to %s)' % (reads[0], reads[-1]) if reads else ''))
+      '`verify.py --write`, which overwrites it.' % (len(reads), ' (%s to %s)' % (reads[0], reads[-1]) if reads else ''))
     w('')
     w('**Text checked:** %s.' % ', '.join('`%s` (%s)' % (v, k) for k, v in data['sources'].items()))
     w('')
@@ -168,7 +172,8 @@ def write_md(kit, data, path, cats):
 
 def main(argv):
     kit = kitconf.load(argv)
-    dry = '--dry' in argv
+    write = '--write' in argv
+    stale = False
     led = kit.path(kit.get('ledger.dir', 'ledger'))
     path = os.path.join(led, 'ledger.json')
     with open(path, encoding='utf-8') as f:
@@ -189,7 +194,7 @@ def main(argv):
         if e['status'] not in STATUSES:
             print('%s: unknown status %s' % (e['id'], e['status']))
             return 2
-    if dry:
+    if not write:
         # ledger.md is written from ledger.json alone, so it is current exactly when it reads as ledger.json would write
         # it now (before verify() moves any status): a content check, which a checkout's file times can't fool
         md = os.path.join(led, 'ledger.md')
@@ -199,6 +204,7 @@ def main(argv):
         except OSError:
             current = False
         if not current:
+            stale = True
             print(MD_STALE)
     changes, warnings = verify(kit, data)
     for i, old, new in changes:
@@ -207,13 +213,13 @@ def main(argv):
         print('warning ' + wmsg)
     st = Counter(e['status'] for e in data['entries'])
     print('%d entries: %s' % (len(data['entries']), ', '.join('%s %d' % (s, st.get(s, 0)) for s in STATUSES)))
-    if not dry:
+    if write:
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=1)
             f.write('\n')
         write_md(kit, data, os.path.join(led, 'ledger.md'), cats)
         print('wrote ledger.json and ledger.md')
-    return 0
+    return 1 if warnings or (not write and (changes or stale)) else 0
 
 
 if __name__ == '__main__':

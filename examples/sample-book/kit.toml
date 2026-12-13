@@ -82,7 +82,7 @@ run = "{py} {tools}/test_promises.py"
 
 [[qa.checks]]
 name = "ledger"
-run = "{py} {tools}/ledger/verify.py --dry"
+run = "{py} {tools}/ledger/verify.py"
 gating = false
 
 # ---- pipeline
@@ -315,7 +315,6 @@ file = "book.md"
 old = "Frost kills tomato plants, so start"
 new = "Tomatoes survive a light frost, so start"
 expect = 'tomato-frost\s+guarded -> open'
-report_only = true
 
 [[selftest.plants]]
 name = "apply-conflict"

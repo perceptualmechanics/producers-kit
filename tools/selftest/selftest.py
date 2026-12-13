@@ -16,7 +16,7 @@ A plant has:
   old, new  replace `old` (it must occur exactly once: if the text moved on, the plant says so) with `new`;
             or append = text to add at the end; or write = the whole new content; or delete = true
   expect    a pattern the check's output must hold after the plant, and must not hold before it
-  report_only  true for a check that reports without failing (the ledger's re-check): exit codes are not judged
+  report_only  true for a check that reports without failing (one that always exits 0): exit codes are not judged
 
 A new check comes with its proof: every gate lint and every qa check must be named by at least one plant's `check`,
 or be listed in [selftest] exempt with a reason ({name = "reason"}). One that isn't fails this run (NO PROOF).

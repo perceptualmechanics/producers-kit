@@ -11,7 +11,7 @@ caught), in a temp folder.
 4. export.py takes comments out and leaves code alone: one shown in a code block or a code span is text.
 5. export.py leaves out a section writing.not_printed names, and the outline still gives lines in the master.
 6. stalelint reads "(see above)" as prose and "twenty-six" as 26, and flags a pointer to a section that isn't printed.
-7. ledger/verify.py reads an entry added by hand with no status or count: --dry says what would change.
+7. ledger/verify.py reads an entry added by hand with no status or count, and writes only when asked to.
 8. qa.py --stamp records every clean check, however many finish at once.
 Exit 0 when every promise holds; 1 otherwise.
 """
@@ -83,8 +83,15 @@ def main():
             {'id': 'new', 'category': 'facts', 'summary': 'added by hand', 'seen': ['review-1'], 'status_set_by': 'check',
              'checks': [{'file': 'master', 'expect': 'absent', 're': 'theirs'}]}]}, open(os.path.join(proj, 'ledger', 'ledger.json'), 'w'))
         open(os.path.join(proj, 'ledger', 'ledger.md'), 'w').close()
-        rc, out = tool(os.path.join('ledger', 'verify.py'), '--dry', '--project', proj)
-        results.append(('a ledger entry added by hand is read', rc == 0 and 'open -> fixed' in out, out))
+        ledger = os.path.join(proj, 'ledger', 'ledger.json')
+        before = open(ledger).read()
+        rc, out = tool(os.path.join('ledger', 'verify.py'), '--project', proj)
+        results.append(('a ledger entry added by hand is read, and a check writes nothing',
+                        rc == 1 and 'open -> fixed' in out and open(ledger).read() == before, out))
+        rc, out = tool(os.path.join('ledger', 'verify.py'), '--write', '--project', proj)
+        after, again = open(ledger).read(), tool(os.path.join('ledger', 'verify.py'), '--project', proj)
+        results.append(('--write sets the status, and the next check is clean',
+                        rc == 0 and json.loads(after)['entries'][0]['status'] == 'fixed' and again[0] == 0, out + again[1]))
 
         names = ['c%d' % i for i in range(8)]
         with open(os.path.join(proj, 'kit.toml'), 'a') as f:
